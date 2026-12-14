@@ -17,6 +17,9 @@ export const TROPICAL_PHASES = ['wet', 'transition', 'dry']
 export const TILE_CLIMATES = { temperate: TEMPERATE_PHASES, tropical: TROPICAL_PHASES }
 export const SENSES = ['sight', 'sound', 'touch', 'smell', 'taste']
 export const DECKS = ['neighbours', 'weather', 'small-things']
+export const MAX_BEAT_LENGTH = 600
+export const MAX_LABEL_LENGTH = 80
+export const MAX_FABLE_PATHS = 256
 
 const isNonEmpty = (v) => typeof v === 'string' && v.trim().length > 0
 
@@ -101,6 +104,84 @@ export function validateCards(cards) {
   return errors
 }
 
+function checkText(text, where, field, max, errors) {
+  for (const lang of LANGUAGES) {
+    const value = text?.[lang]
+    if (!isNonEmpty(value)) errors.push(`${where}: ${field}.${lang} is required`)
+    else if (value.length > max) errors.push(`${where}: ${field}.${lang} is longer than ${max} characters`)
+  }
+}
+
+/** Every path from start to an end, as lists of node ids (the graph must be acyclic). */
+function fablePaths(fable, where, errors) {
+  const paths = []
+  const visit = (id, path) => {
+    if (paths.length > MAX_FABLE_PATHS) return
+    if (path.includes(id)) return errors.push(`${where}: the path ${[...path, id].join(' → ')} loops`)
+    const node = fable.nodes[id]
+    if (!node) return
+    const next = [...path, id]
+    if (node.end) paths.push(next)
+    else if (Array.isArray(node.choices)) node.choices.forEach((c) => visit(c.to, next))
+    else visit(node.next, next)
+  }
+  visit(fable.start, [])
+  if (paths.length > MAX_FABLE_PATHS) errors.push(`${where}: more than ${MAX_FABLE_PATHS} paths`)
+  return paths
+}
+
+export function validateFables(data) {
+  const errors = []
+  if (!data || typeof data !== 'object' || !Array.isArray(data.companions) || !Array.isArray(data.fables)) {
+    return ['fables.json: must be an object with "companions" and "fables" arrays']
+  }
+  const seenCompanions = new Set()
+  data.companions.forEach((c, i) => {
+    const where = `fables.json companions[${i}]${c?.id ? ` (${c.id})` : ''}`
+    checkId(c, where, seenCompanions, errors)
+    checkText(c?.name, where, 'name', MAX_LABEL_LENGTH, errors)
+    checkText(c?.description, where, 'description', MAX_PROMPT_LENGTH, errors)
+  })
+  const seenFables = new Set()
+  const companionsWithFables = new Set()
+  data.fables.forEach((f, i) => {
+    const where = `fables.json fables[${i}]${f?.id ? ` (${f.id})` : ''}`
+    checkId(f, where, seenFables, errors)
+    if (!seenCompanions.has(f?.companion)) errors.push(`${where}: unknown companion "${f?.companion}"`)
+    else companionsWithFables.add(f.companion)
+    checkText(f?.title, where, 'title', MAX_LABEL_LENGTH, errors)
+    const nodes = f?.nodes
+    if (!nodes || typeof nodes !== 'object' || Array.isArray(nodes)) return errors.push(`${where}: nodes must be an object`)
+    if (!Object.hasOwn(nodes, f.start)) return errors.push(`${where}: start "${f.start}" is not a node`)
+    for (const [id, node] of Object.entries(nodes)) {
+      const at = `${where} node "${id}"`
+      if (!/^[A-Za-z0-9-]+$/.test(id)) errors.push(`${at}: id must be letters, digits and dashes`)
+      checkText(node?.text, at, 'text', MAX_BEAT_LENGTH, errors)
+      const ways = [node?.next !== undefined, node?.choices !== undefined, node?.end === true].filter(Boolean).length
+      if (ways !== 1) errors.push(`${at}: needs exactly one of next, choices or end`)
+      if (node?.next !== undefined && !Object.hasOwn(nodes, node.next)) errors.push(`${at}: next "${node.next}" is not a node`)
+      if (node?.choices !== undefined) {
+        if (!Array.isArray(node.choices) || node.choices.length < 2 || node.choices.length > 3) errors.push(`${at}: choices must be two or three`)
+        else node.choices.forEach((c, j) => {
+          checkText(c?.label, `${at} choice ${j}`, 'label', MAX_LABEL_LENGTH, errors)
+          if (!Object.hasOwn(nodes, c?.to)) errors.push(`${at} choice ${j}: "${c?.to}" is not a node`)
+        })
+      }
+      if (node?.weave !== undefined && ![1, 2, 3].includes(node.weave)) errors.push(`${at}: weave must be 1, 2 or 3`)
+      if (node?.weave === 3 && node?.next === undefined) errors.push(`${at}: a beat weaving the third scrap is skipped with two scraps, so it must continue with next`)
+    }
+    const paths = fablePaths(f, where, errors)
+    const reached = new Set(paths.flat())
+    for (const id of Object.keys(nodes)) if (!reached.has(id)) errors.push(`${where}: node "${id}" cannot be reached`)
+    for (const path of paths) {
+      const woven = path.map((id) => nodes[id].weave).filter((w) => w !== undefined)
+      if (woven.join() !== '1,2,3') errors.push(`${where}: the path ${path.join(' → ')} weaves scraps ${woven.join(', ') || 'none'}, not 1, 2, 3 in order`)
+    }
+  })
+  for (const c of seenCompanions) if (!companionsWithFables.has(c)) errors.push(`fables.json: companion "${c}" has no fable`)
+  return errors
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]
 if (isMain) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -109,6 +190,7 @@ if (isMain) {
     ...validatePrompts(read('prompts.json')),
     ...validateTiles(read('verse-tiles.json')),
     ...validateCards(read('verse-cards.json')),
+    ...validateFables(read('fables.json')),
   ]
   if (errors.length) {
     for (const e of errors) console.error(`✗ ${e}`)

@@ -8,6 +8,9 @@ import VerseView from './views/VerseView.vue'
 import VerseComposerView from './views/VerseComposerView.vue'
 import VerseReadView from './views/VerseReadView.vue'
 import VerseCardsView from './views/VerseCardsView.vue'
+import LoomView from './views/LoomView.vue'
+import LoomWeaveView from './views/LoomWeaveView.vue'
+import FableView from './views/FableView.vue'
 import SettingsView from './views/SettingsView.vue'
 import EngawaView from './views/EngawaView.vue'
 import AboutView from './views/AboutView.vue'
@@ -26,6 +29,9 @@ export const routes = [
   { path: '/verse/cards', component: VerseCardsView, meta: { title: 'verse.cardsTitle' } },
   { path: '/verse/:id', component: VerseReadView, props: true, meta: { title: 'verse.title' } },
   { path: '/verse/:id/edit', component: VerseComposerView, props: true, meta: { title: 'verse.composeEdit' } },
+  { path: '/loom', component: LoomView, meta: { title: 'loom.title' } },
+  { path: '/loom/new', component: LoomWeaveView, meta: { title: 'loom.newTitle' } },
+  { path: '/loom/:id', component: FableView, props: true, meta: { title: 'loom.title' } },
   { path: '/engawa', component: EngawaView, meta: { title: 'engawa.title' } },
   { path: '/settings', component: SettingsView, meta: { title: 'settings.title' } },
   { path: '/about', component: AboutView, meta: { title: 'about.title' } },

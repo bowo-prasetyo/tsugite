@@ -30,7 +30,7 @@ WEIGHTS = {400: "ShipporiMincho-Regular.ttf", 600: "ShipporiMincho-SemiBold.ttf"
 
 def text_sources():
     yield from sorted((ROOT / "src" / "i18n").glob("*.js"))
-    for name in ("prompts.json", "verse-tiles.json", "verse-cards.json"):
+    for name in ("prompts.json", "verse-tiles.json", "verse-cards.json", "fables.json"):
         yield ROOT / "public" / "data" / name
 
 

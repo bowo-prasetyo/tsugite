@@ -1,0 +1,459 @@
+{
+  "companions": [
+    {
+      "id": "quiet-elder",
+      "name": {
+        "en": "The Quiet Elder",
+        "ja": "もの静かな長老",
+        "id": "Sesepuh yang Pendiam"
+      },
+      "description": {
+        "en": "Says little, sweeps the yard, and listens to everything.",
+        "ja": "口数は少なく、庭を掃きながら、何でも聞いています。",
+        "id": "Jarang bicara, menyapu halaman, dan mendengarkan segalanya."
+      }
+    },
+    {
+      "id": "curious-traveler",
+      "name": {
+        "en": "The Curious Traveler",
+        "ja": "好奇心いっぱいの旅人",
+        "id": "Pengelana yang Serba Ingin Tahu"
+      },
+      "description": {
+        "en": "Passing through, and amazed by things you stopped seeing long ago.",
+        "ja": "通りすがりで、あなたがとうに見なくなったものに目を見はります。",
+        "id": "Sekadar lewat, dan takjub pada hal-hal yang sudah lama tak kamu lihat lagi."
+      }
+    },
+    {
+      "id": "dry-witted-neighbor",
+      "name": {
+        "en": "The Dry-Witted Neighbor",
+        "ja": "とぼけたお隣さん",
+        "id": "Tetangga yang Jenaka"
+      },
+      "description": {
+        "en": "Leans on the fence with cold tea and a dry joke, and means every word.",
+        "ja": "冷めたお茶ととぼけた冗談を手に垣根にもたれ、どの言葉も本気です。",
+        "id": "Bersandar di pagar dengan teh dingin dan lelucon datar, dan bersungguh-sungguh dengan setiap katanya."
+      }
+    }
+  ],
+  "fables": [
+    {
+      "id": "banyan-well",
+      "companion": "quiet-elder",
+      "title": {
+        "en": "The Well Under the Banyan",
+        "ja": "ガジュマルの下の井戸",
+        "id": "Sumur di Bawah Beringin"
+      },
+      "start": "intro",
+      "nodes": {
+        "intro": {
+          "text": {
+            "en": "At the edge of a village there is a well under an old banyan tree. Most mornings an elder sits there, sweeping the same patch of ground. People say the elder hardly speaks, but listens to everything. One day you sit down beside the well, and the elder nods, as if you were expected.",
+            "ja": "村のはずれに、古いガジュマルの木の下の井戸があります。たいていの朝、そこには長老が座って、同じ地面を掃いています。長老はほとんど口をきかないけれど、何でも聞いている、と人は言います。ある日あなたが井戸のそばに腰を下ろすと、長老は、待っていたかのようにうなずきました。",
+            "id": "Di ujung desa ada sebuah sumur di bawah pohon beringin tua. Hampir setiap pagi seorang sesepuh duduk di sana, menyapu tanah yang sama. Orang bilang sesepuh itu jarang bicara, tetapi mendengar segalanya. Suatu hari kamu duduk di samping sumur, dan sesepuh itu mengangguk, seolah sudah menunggumu."
+          },
+          "next": "first"
+        },
+        "first": {
+          "text": {
+            "en": "The elder sets down the broom and waits. So you begin with the first thing you noticed:",
+            "ja": "長老はほうきを置いて、待っています。そこであなたは、最初に気づいたことから話しはじめます。",
+            "id": "Sesepuh meletakkan sapunya dan menunggu. Maka kamu mulai dengan hal pertama yang kamu perhatikan:"
+          },
+          "weave": 1,
+          "choices": [
+            {
+              "label": {
+                "en": "Ask what the elder thinks of it",
+                "ja": "長老の考えを聞いてみる",
+                "id": "Tanyakan pendapat sesepuh"
+              },
+              "to": "a1"
+            },
+            {
+              "label": {
+                "en": "Sit in silence for a while",
+                "ja": "しばらく黙って座っている",
+                "id": "Duduk diam sejenak"
+              },
+              "to": "b1"
+            }
+          ]
+        },
+        "a1": {
+          "text": {
+            "en": "The elder smiles and points at the broom. “I have swept this ground every morning for forty years,” the elder says. “It has never once stayed clean. That is why I come back.”",
+            "ja": "長老はほほえんで、ほうきを指さします。「四十年、毎朝ここを掃いてきた」と長老は言います。「きれいなままだったことは一度もない。だから、また来るんだよ」",
+            "id": "Sesepuh tersenyum dan menunjuk sapunya. “Empat puluh tahun aku menyapu tanah ini setiap pagi,” katanya. “Tak sekali pun ia tetap bersih. Karena itulah aku kembali.”"
+          },
+          "next": "second"
+        },
+        "b1": {
+          "text": {
+            "en": "Neither of you speaks. A leaf falls into the well, and you both listen for the small sound it makes on the water. It takes longer than you expect.",
+            "ja": "どちらも話しません。葉が一枚、井戸に落ちて、ふたりは水面の小さな音に耳をすませます。思ったより、ずっと時間がかかりました。",
+            "id": "Tak ada yang bicara. Sehelai daun jatuh ke dalam sumur, dan kalian berdua mendengarkan bunyi kecilnya di permukaan air. Ternyata lebih lama dari yang kamu kira."
+          },
+          "next": "second"
+        },
+        "second": {
+          "text": {
+            "en": "After a while, another moment comes back to you, and you say it out loud:",
+            "ja": "しばらくして、もうひとつの場面がよみがえり、あなたはそれを声に出します。",
+            "id": "Tak lama kemudian, satu momen lain teringat kembali, dan kamu mengucapkannya:"
+          },
+          "weave": 2,
+          "choices": [
+            {
+              "label": {
+                "en": "Wonder if these moments are connected",
+                "ja": "このふたつはつながっているのか考える",
+                "id": "Bertanya apakah keduanya terhubung"
+              },
+              "to": "a2"
+            },
+            {
+              "label": {
+                "en": "Let them stay separate",
+                "ja": "別々のままにしておく",
+                "id": "Biarkan keduanya terpisah"
+              },
+              "to": "b2"
+            }
+          ]
+        },
+        "a2": {
+          "text": {
+            "en": "“Are they connected?” you ask. The elder draws up a bucket of water and pours it slowly onto the dusty ground, where it runs in thin streams that find each other. “Water does not ask,” the elder says.",
+            "ja": "「つながっているんでしょうか」とあなたは尋ねます。長老は桶で水をくみ上げ、乾いた地面にゆっくりと注ぎます。水は細い筋になって流れ、やがて互いを見つけます。「水はたずねたりしない」と長老は言います。",
+            "id": "“Apakah keduanya terhubung?” tanyamu. Sesepuh menimba seember air dan menuangkannya pelan-pelan ke tanah yang berdebu. Air mengalir dalam alur-alur tipis yang saling menemukan. “Air tidak bertanya,” kata sesepuh."
+          },
+          "next": "thirdA"
+        },
+        "thirdA": {
+          "text": {
+            "en": "Watching the streams, you remember one more thing:",
+            "ja": "流れを見ているうちに、あなたはもうひとつ思い出します。",
+            "id": "Sambil memandangi alur-alur itu, kamu teringat satu hal lagi:"
+          },
+          "weave": 3,
+          "next": "endA"
+        },
+        "endA": {
+          "text": {
+            "en": "The ground drinks the water, and the streams are gone, but the earth is darker where they joined. The elder picks up the broom again. When you leave, the path home seems a little shorter than before.",
+            "ja": "地面は水を飲みこみ、筋は消えてしまいます。けれど、流れが合わさったところだけ、土の色が少し濃く残っています。長老はまたほうきを手に取ります。帰り道は、来たときより少しだけ短く感じられました。",
+            "id": "Tanah meminum airnya, dan alur-alur itu hilang, tetapi tanah lebih gelap di tempat mereka bertemu. Sesepuh mengambil sapunya lagi. Saat kamu pulang, jalan ke rumah terasa sedikit lebih pendek dari sebelumnya."
+          },
+          "end": true
+        },
+        "b2": {
+          "text": {
+            "en": "The elder nods, as if that were the wiser answer. “A bucket and a broom do not need to be friends,” the elder says, “to keep a yard together.”",
+            "ja": "長老は、そのほうが賢い答えだとでもいうようにうなずきます。「桶とほうきは仲良しでなくてもいい」と長老は言います。「それでも、いっしょに庭を保っている」",
+            "id": "Sesepuh mengangguk, seakan itulah jawaban yang lebih bijak. “Ember dan sapu tidak perlu bersahabat,” katanya, “untuk sama-sama menjaga halaman.”"
+          },
+          "next": "thirdB"
+        },
+        "thirdB": {
+          "text": {
+            "en": "And then, almost without meaning to, you add one more:",
+            "ja": "そして、ほとんど思わず、あなたはもうひとつ付け加えます。",
+            "id": "Lalu, hampir tanpa sengaja, kamu menambahkan satu lagi:"
+          },
+          "weave": 3,
+          "next": "endB"
+        },
+        "endB": {
+          "text": {
+            "en": "The banyan’s roots hang down like threads that never quite reach the ground, and yet the tree stands. The elder lends you the broom for a moment. You sweep a small circle, and for now, it is clean.",
+            "ja": "ガジュマルの気根は、地面に届きそうで届かない糸のように垂れています。それでも木は立っています。長老がしばらくほうきを貸してくれます。あなたは小さな円を掃きます。今のところ、そこはきれいです。",
+            "id": "Akar gantung beringin menjuntai seperti benang yang tak pernah benar-benar sampai ke tanah, namun pohonnya tetap berdiri. Sesepuh meminjamkan sapunya sebentar. Kamu menyapu sebuah lingkaran kecil, dan untuk saat ini, ia bersih."
+          },
+          "end": true
+        }
+      }
+    },
+    {
+      "id": "ferry-crossing",
+      "companion": "curious-traveler",
+      "title": {
+        "en": "The Stranger at the Crossing",
+        "ja": "渡し場の旅人",
+        "id": "Pengelana di Penyeberangan"
+      },
+      "start": "intro",
+      "nodes": {
+        "intro": {
+          "text": {
+            "en": "A traveler with a small cloth bag is waiting for the ferry at the river crossing. The ferry is late, as it always is. The traveler turns to you and asks, with real interest, “What did you see today? Where I come from, everything is different.”",
+            "ja": "小さな布袋を持った旅人が、川の渡し場で舟を待っています。舟はいつものように遅れています。旅人はあなたのほうを向いて、心から興味深そうにたずねます。「今日は何を見ましたか？ わたしの国では、なにもかもが違うんです」",
+            "id": "Seorang pengelana dengan tas kain kecil sedang menunggu perahu di tempat penyeberangan sungai. Perahunya terlambat, seperti biasa. Pengelana itu menoleh kepadamu dan bertanya, sungguh-sungguh ingin tahu, “Apa yang kamu lihat hari ini? Di tempat asalku, semuanya berbeda.”"
+          },
+          "next": "first"
+        },
+        "first": {
+          "text": {
+            "en": "You hesitate, because it seems too ordinary to tell. But the traveler is waiting, so you say:",
+            "ja": "ありふれすぎていて話すほどのことでもない気がして、あなたはためらいます。でも旅人が待っているので、こう話します。",
+            "id": "Kamu ragu, karena rasanya terlalu biasa untuk diceritakan. Tetapi pengelana itu menunggu, jadi kamu berkata:"
+          },
+          "weave": 1,
+          "choices": [
+            {
+              "label": {
+                "en": "“It’s nothing special, really”",
+                "ja": "「たいしたことじゃないんです」",
+                "id": "“Bukan apa-apa, sebenarnya”"
+              },
+              "to": "a1"
+            },
+            {
+              "label": {
+                "en": "Ask what is different where they come from",
+                "ja": "旅人の国では何が違うのか聞いてみる",
+                "id": "Tanyakan apa yang berbeda di tempat asalnya"
+              },
+              "to": "b1"
+            }
+          ]
+        },
+        "a1": {
+          "text": {
+            "en": "“Nothing special?” The traveler laughs and takes out a little notebook. “In my village,” the traveler says, “we would write that down. We would argue about it for a week.”",
+            "ja": "「たいしたことじゃない？」旅人は笑って、小さな手帳を取り出します。「わたしの村なら、書きとめますよ。一週間はそのことで言い合いになります」",
+            "id": "“Bukan apa-apa?” Pengelana itu tertawa dan mengeluarkan buku catatan kecil. “Di desaku,” katanya, “hal seperti itu kami catat. Kami bisa memperdebatkannya seminggu penuh.”"
+          },
+          "next": "second"
+        },
+        "b1": {
+          "text": {
+            "en": "The traveler thinks about it. “Where I come from,” the traveler says, “people notice the same things you do. They just pretend they don’t.” The traveler takes out a little notebook and waits for more.",
+            "ja": "旅人は少し考えます。「わたしの国の人たちも、あなたと同じものに気づいているんです」と旅人は言います。「ただ、気づかないふりをしているだけで」旅人は小さな手帳を取り出して、続きを待っています。",
+            "id": "Pengelana itu berpikir sejenak. “Di tempat asalku,” katanya, “orang memperhatikan hal-hal yang sama denganmu. Mereka hanya pura-pura tidak.” Ia mengeluarkan buku catatan kecil dan menunggu lanjutannya."
+          },
+          "next": "second"
+        },
+        "second": {
+          "text": {
+            "en": "Encouraged, you tell the traveler something else:",
+            "ja": "勇気づけられて、あなたは旅人にもうひとつ話します。",
+            "id": "Merasa disemangati, kamu menceritakan hal lain:"
+          },
+          "weave": 2,
+          "choices": [
+            {
+              "label": {
+                "en": "Watch the traveler write it down",
+                "ja": "旅人が書きとめるのを見ている",
+                "id": "Memperhatikan pengelana itu mencatat"
+              },
+              "to": "a2"
+            },
+            {
+              "label": {
+                "en": "Ask to see the notebook",
+                "ja": "手帳を見せてもらう",
+                "id": "Minta melihat buku catatannya"
+              },
+              "to": "b2"
+            }
+          ]
+        },
+        "a2": {
+          "text": {
+            "en": "The traveler writes slowly, in a hand you cannot read, and underlines one word twice. The ferry appears around the bend, small and patient.",
+            "ja": "旅人は、あなたには読めない字でゆっくりと書き、ひとつの言葉に二本線を引きます。川の曲がり角から、小さく辛抱強い舟が姿を見せます。",
+            "id": "Pengelana itu menulis pelan-pelan, dengan huruf yang tak bisa kamu baca, lalu menggarisbawahi satu kata dua kali. Perahu muncul di tikungan sungai, kecil dan sabar."
+          },
+          "next": "thirdA"
+        },
+        "thirdA": {
+          "text": {
+            "en": "While it comes closer, you find you have one more thing to tell:",
+            "ja": "舟が近づくあいだに、もうひとつ話したいことが見つかります。",
+            "id": "Sementara perahu mendekat, ternyata masih ada satu hal lagi yang ingin kamu ceritakan:"
+          },
+          "weave": 3,
+          "next": "endA"
+        },
+        "endA": {
+          "text": {
+            "en": "The ferry bumps against the bank. The traveler steps aboard, then turns, tears out the page and gives it to you. You cannot read it, but you know what it says. You keep it in your pocket all the way home.",
+            "ja": "舟が岸にこつんと着きます。旅人は乗りこんでから振り返り、そのページを破ってあなたに渡します。あなたには読めませんが、何が書いてあるかはわかります。帰り道のあいだずっと、それをポケットに入れておきました。",
+            "id": "Perahu menyentuh tepian. Pengelana itu naik, lalu menoleh, merobek halaman itu, dan memberikannya kepadamu. Kamu tak bisa membacanya, tetapi kamu tahu isinya. Kamu menyimpannya di saku sepanjang jalan pulang."
+          },
+          "end": true
+        },
+        "b2": {
+          "text": {
+            "en": "The traveler hands it over. Every page is full of small things: a door painted twice, a dog that waits at a bus stop, the taste of rain in a dry month. Not one of them is grand.",
+            "ja": "旅人は手帳を渡してくれます。どのページも小さなことでいっぱいです。二度塗られた扉、バス停で待つ犬、乾いた季節の雨の味。ひとつとして大げさなものはありません。",
+            "id": "Pengelana itu menyerahkannya. Setiap halaman penuh dengan hal-hal kecil: pintu yang dicat dua kali, anjing yang menunggu di halte bus, rasa hujan di bulan kemarau. Tak satu pun yang megah."
+          },
+          "next": "thirdB"
+        },
+        "thirdB": {
+          "text": {
+            "en": "There is a blank page at the end, so you add one more:",
+            "ja": "最後に白いページが一枚あったので、あなたはもうひとつ書き加えます。",
+            "id": "Ada satu halaman kosong di bagian akhir, jadi kamu menambahkan satu lagi:"
+          },
+          "weave": 3,
+          "next": "endB"
+        },
+        "endB": {
+          "text": {
+            "en": "When the ferry finally arrives, the traveler lets you keep the notebook. “Someone else will need the next page,” the traveler says, and is gone across the water, still looking at everything.",
+            "ja": "ようやく舟が着くと、旅人は手帳をあなたにくれました。「次のページは、また別のだれかに要るでしょうから」と言って、旅人は今もあらゆるものを見つめながら、川を渡っていきました。",
+            "id": "Ketika perahu akhirnya tiba, pengelana itu membiarkanmu menyimpan buku catatannya. “Orang lain nanti butuh halaman berikutnya,” katanya, lalu pergi menyeberangi air, masih memandangi segala sesuatu."
+          },
+          "end": true
+        }
+      }
+    },
+    {
+      "id": "over-the-fence",
+      "companion": "dry-witted-neighbor",
+      "title": {
+        "en": "Over the Fence",
+        "ja": "垣根越しに",
+        "id": "Dari Balik Pagar"
+      },
+      "start": "intro",
+      "nodes": {
+        "intro": {
+          "text": {
+            "en": "Your neighbor is leaning on the fence again, holding a cup of tea that went cold an hour ago. “You look,” the neighbor says, “like someone who has noticed something. Go on. I have all day, and the tea is already ruined.”",
+            "ja": "お隣さんがまた垣根にもたれています。手にしたお茶は、一時間前に冷めてしまったものです。「何か見つけた人の顔をしてますね」とお隣さんは言います。「どうぞ。こっちは一日ひまだし、お茶はもう手遅れですから」",
+            "id": "Tetanggamu bersandar di pagar lagi, memegang secangkir teh yang sudah dingin sejak sejam lalu. “Wajahmu,” kata tetangga itu, “seperti orang yang baru memperhatikan sesuatu. Ayo, cerita. Aku punya waktu seharian, dan tehnya toh sudah telanjur dingin.”"
+          },
+          "next": "first"
+        },
+        "first": {
+          "text": {
+            "en": "So you lean on your side of the fence and tell it:",
+            "ja": "そこであなたも自分の側の垣根にもたれて、話します。",
+            "id": "Maka kamu bersandar di sisi pagarmu dan bercerita:"
+          },
+          "weave": 1,
+          "choices": [
+            {
+              "label": {
+                "en": "Wait for the joke",
+                "ja": "冗談が来るのを待つ",
+                "id": "Menunggu leluconnya"
+              },
+              "to": "a1"
+            },
+            {
+              "label": {
+                "en": "Admit it made you happy",
+                "ja": "うれしかったと打ち明ける",
+                "id": "Mengaku bahwa itu membuatmu senang"
+              },
+              "to": "b1"
+            }
+          ]
+        },
+        "a1": {
+          "text": {
+            "en": "The neighbor raises an eyebrow. “That,” the neighbor says, “is either very small news or very big news. I can never tell the difference anymore. Perhaps there isn’t one.”",
+            "ja": "お隣さんは片方の眉を上げます。「それはとても小さなニュースか、とても大きなニュースですね。近ごろ、その区別がつかなくて。もしかすると区別なんてないのかもしれません」",
+            "id": "Tetangga itu mengangkat sebelah alis. “Itu,” katanya, “entah kabar yang sangat kecil atau kabar yang sangat besar. Belakangan aku tak bisa membedakannya lagi. Mungkin memang tak ada bedanya.”"
+          },
+          "next": "second"
+        },
+        "b1": {
+          "text": {
+            "en": "“Happy?” The neighbor sets the cold tea on the fence post. “Careful. Happiness is catching. If the whole street starts noticing things, who will complain about the weather?”",
+            "ja": "「うれしかった？」お隣さんは冷めたお茶を垣根の柱に置きます。「気をつけて。うれしさはうつりますよ。通りじゅうの人が何かに気づきはじめたら、だれが天気の文句を言うんです？」",
+            "id": "“Senang?” Tetangga itu meletakkan teh dinginnya di tiang pagar. “Hati-hati. Rasa senang itu menular. Kalau seluruh jalan mulai memperhatikan hal-hal kecil, siapa yang akan mengeluh soal cuaca?”"
+          },
+          "next": "second"
+        },
+        "second": {
+          "text": {
+            "en": "The neighbor waves a hand for more, so you go on:",
+            "ja": "お隣さんが手を振って続きをうながすので、あなたは話を続けます。",
+            "id": "Tetangga itu melambaikan tangan minta cerita lagi, jadi kamu melanjutkan:"
+          },
+          "weave": 2,
+          "choices": [
+            {
+              "label": {
+                "en": "Ask the neighbor for a story too",
+                "ja": "お隣さんにも話をせがむ",
+                "id": "Minta tetangga bercerita juga"
+              },
+              "to": "a2"
+            },
+            {
+              "label": {
+                "en": "Point out that the tea is still cold",
+                "ja": "お茶がまだ冷めていると指摘する",
+                "id": "Bilang bahwa tehnya masih dingin"
+              },
+              "to": "b2"
+            }
+          ]
+        },
+        "a2": {
+          "text": {
+            "en": "The neighbor thinks for a long time. “This morning,” the neighbor says at last, “the cat sat in the exact spot where the sun would be in five minutes. Then it waited. I have been thinking about that cat all day.”",
+            "ja": "お隣さんは長いこと考えます。「今朝ね」とようやく言います。「猫が、五分後に日が当たるちょうどその場所に座ったんです。それから待っていた。一日じゅう、あの猫のことを考えていましたよ」",
+            "id": "Tetangga itu berpikir lama sekali. “Tadi pagi,” katanya akhirnya, “kucing duduk persis di tempat yang lima menit kemudian akan kena sinar matahari. Lalu ia menunggu. Seharian aku memikirkan kucing itu.”"
+          },
+          "next": "thirdA"
+        },
+        "thirdA": {
+          "text": {
+            "en": "You laugh, and that reminds you of something else:",
+            "ja": "あなたは笑い、そのおかげでもうひとつ思い出します。",
+            "id": "Kamu tertawa, dan itu mengingatkanmu pada hal lain:"
+          },
+          "weave": 3,
+          "next": "endA"
+        },
+        "endA": {
+          "text": {
+            "en": "“See,” the neighbor says, “now we are both experts in small things. We should charge for it.” Neither of you moves from the fence. Behind you, the cat has found the sun exactly on time.",
+            "ja": "「ほらね」とお隣さんは言います。「これでふたりとも、小さなことの専門家だ。お金を取ってもいいくらいですよ」どちらも垣根から動きません。うしろでは、猫が時間どおりに日だまりを見つけていました。",
+            "id": "“Nah,” kata tetangga itu, “sekarang kita berdua ahli soal hal-hal kecil. Mestinya kita pasang tarif.” Tak seorang pun beranjak dari pagar. Di belakang kalian, si kucing menemukan sinar matahari tepat pada waktunya."
+          },
+          "end": true
+        },
+        "b2": {
+          "text": {
+            "en": "“Cold tea,” the neighbor says with great dignity, “is tea that has had time to think.” The neighbor drinks it anyway, makes a face, and drinks the rest.",
+            "ja": "「冷めたお茶というのはね」とお隣さんは、たいそう重々しく言います。「考える時間をもらったお茶なんです」そう言って結局飲み、顔をしかめ、残りも飲みほします。",
+            "id": "“Teh dingin,” kata tetangga itu dengan penuh wibawa, “adalah teh yang sudah sempat berpikir.” Ia tetap meminumnya, meringis, lalu menghabiskan sisanya."
+          },
+          "next": "thirdB"
+        },
+        "thirdB": {
+          "text": {
+            "en": "Before going inside, you add one last thing:",
+            "ja": "家に入る前に、あなたは最後にもうひとつ付け加えます。",
+            "id": "Sebelum masuk rumah, kamu menambahkan satu hal terakhir:"
+          },
+          "weave": 3,
+          "next": "endB"
+        },
+        "endB": {
+          "text": {
+            "en": "The neighbor nods slowly. “Come by tomorrow,” the neighbor says. “Bring another one of those. I’ll make fresh tea, and let it go cold properly.” The fence creaks as you both stand up straight.",
+            "ja": "お隣さんはゆっくりうなずきます。「明日も寄ってください。またそういうのを持ってきて。新しいお茶をいれて、ちゃんと冷ましておきますから」ふたりが背すじを伸ばすと、垣根がきしみました。",
+            "id": "Tetangga itu mengangguk pelan. “Mampirlah besok,” katanya. “Bawa satu lagi yang seperti itu. Nanti kubuatkan teh baru, dan kubiarkan dingin dengan benar.” Pagar berderit ketika kalian berdua berdiri tegak."
+          },
+          "end": true
+        }
+      }
+    }
+  ]
+}

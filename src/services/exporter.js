@@ -48,11 +48,11 @@ export function parseBackup(textContent) {
 }
 
 /**
- * The notebook as Markdown: vignettes, linked verses, then unbound scraps.
- * `labels` holds translated headings: { title, vignettes, verses, scraps }.
+ * The notebook as Markdown: vignettes, linked verses, fables, then unbound scraps.
+ * `labels` holds translated headings: { title, vignettes, verses, fables, scraps }.
  */
 export function toMarkdown({ fragments, bindings, works }, { locale = 'en', labels = {} } = {}) {
-  const l = { title: 'Tsugite notebook', vignettes: 'Vignettes', verses: 'Linked verses', scraps: 'Unbound scraps', ...labels }
+  const l = { title: 'Tsugite notebook', vignettes: 'Vignettes', verses: 'Linked verses', fables: 'Fables', scraps: 'Unbound scraps', ...labels }
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' })
   const byId = new Map(fragments.map((f) => [f.id, f]))
   const quote = (s) => s.split('\n').map((line) => (line ? `> ${line}` : '>')).join('\n')
@@ -82,6 +82,20 @@ export function toMarkdown({ fragments, bindings, works }, { locale = 'en', labe
       const note = links[i]?.seamNote
       if (note && i < work.fragmentIds.length - 1) out.push(`*${note}*`, '')
     })
+  }
+  const fables = works.filter((w) => w.form === 'fable').sort((a, b) => a.createdAt - b.createdAt)
+  if (fables.length) out.push(`## ${l.fables}`, '')
+  for (const work of fables) {
+    out.push(`### ${work.title}`, '', `*${date.format(new Date(work.createdAt))}*`, '')
+    for (const block of work.content.blocks) {
+      if (block.type === 'beat') out.push(block.text, '')
+      else if (block.type === 'choice') out.push(`*→ ${block.text}*`, '')
+      else if (block.type === 'weave') {
+        const fragment = byId.get(block.fragmentId)
+        if (fragment) out.push(quote(fragment.text), '')
+      }
+    }
+    if (work.content.closingLine) out.push(quote(work.content.closingLine), '')
   }
   const bound = new Set(works.flatMap((w) => w.fragmentIds))
   const loose = fragments.filter((f) => !bound.has(f.id) && SCRAP_KINDS.includes(f.kind)).sort((a, b) => a.createdAt - b.createdAt)

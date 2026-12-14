@@ -22,6 +22,7 @@ const themeLabel = { auto: 'appearance.themeAuto', day: 'appearance.themeDay', n
       <RouterLink to="/">{{ t('nav.workbench') }}</RouterLink>
       <RouterLink to="/notebook">{{ t('nav.notebook') }}</RouterLink>
       <RouterLink to="/verse">{{ t('nav.verse') }}</RouterLink>
+      <RouterLink to="/loom">{{ t('nav.loom') }}</RouterLink>
       <RouterLink to="/settings">{{ t('nav.settings') }}</RouterLink>
       <RouterLink to="/about">{{ t('nav.about') }}</RouterLink>
     </nav>

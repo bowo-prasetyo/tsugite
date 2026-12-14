@@ -254,6 +254,8 @@ Phases 1–4 each produce a complete, releasable static web application on GitHu
 
 ### 4.3 Phase 3: Interactive *Punakawan* Fable Loom (`/#/loom`): *Story*
 
+*Implementation notes: [PHASE3.md](PHASE3.md).*
+
 * **Inspiration:** The *Punakawan* companions of the Javanese wayang stage, traditionally associated with Sunan Kalijaga: humble, grounded, gently humorous observers who reframe ordinary struggles with warmth and perspective.
 * **Core Experience (Tier 1, deterministic):**
   * A branching narrative engine (`loom.js`) driven by `/data/fables.json`. Visitors feed 2–3 saved fragments into the loom, choose a companion lens (*The Quiet Elder*, *The Curious Traveler*, *The Dry-Witted Neighbor*), and step through branching beats that weave their fragments into a short, comforting fable.
@@ -320,7 +322,7 @@ tsugite/
 │       ├── WorkbenchView.vue     # Home / fragment table
 │       ├── NotebookView.vue      # Phase 1 vignette binder
 │       ├── VerseView.vue         # Phase 2 linked-verse studio
-│       ├── LoomView.vue          # Phase 3 fable loom
+│       ├── LoomView.vue          # Phase 3 fable loom (with LoomWeaveView, FableView)
 │       ├── CollageView.vue       # Phase 4 visual & audio keepsake studio
 │       └── AboutView.vue         # Philosophy, privacy, shared-origin & local AI disclosure
 ├── tests/
