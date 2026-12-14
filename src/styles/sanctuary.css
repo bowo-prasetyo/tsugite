@@ -1,0 +1,358 @@
+/* Tsugite theme, copied from Engawa (src/styles/sanctuary.css) so both apps feel like
+   sibling rooms in the same house (design §6). Tsugite's additions are at the end. */
+
+
+/* Self-hosted subset of Shippori Mincho (SIL OFL 1.1, see assets/fonts/OFL.txt).
+   Contains only the characters of Tsugite's UI strings and prompts;
+   rebuild with `npm run fonts`. */
+@font-face {
+  font-family: 'Shippori Mincho';
+  src: url('../assets/fonts/shippori-mincho-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shippori Mincho';
+  src: url('../assets/fonts/shippori-mincho-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  /* Brand palette (docs/BRAND.md). Named for what they recall: paper, ink,
+     the lantern, soga-dyed batik and the garden's moss. */
+  --washi: #f7f4eb; /* 和紙 paper: day ground */
+  --kinari: #ece6d6; /* 生成 unbleached cloth: day surfaces, night text */
+  --sumi: #1a1b1e; /* 墨 ink: night ground */
+  --sumi-soft: #24262a;
+  --sumi-raised: #2d3035;
+  --andon: #e09f5a; /* 行灯 lantern amber: night accent, the lit mark */
+  --andon-rgb: 224 159 90;
+  --soga: #8c5320; /* soga batik brown: amber deepened for AA on every day surface */
+  --koke: #56683a; /* 苔 moss: the garden, by day */
+  --koke-night: #a3b585; /* moss, by night */
+  --bengara: #8a3324; /* 弁柄 red ochre: warnings, by day */
+
+  /* Day (default) */
+  --bg: var(--washi);
+  --surface: #fbf9f3;
+  --surface-strong: var(--kinari);
+  --text: #2b2a27;
+  --text-muted: #5f5b52;
+  --line: #d8d0bd;
+  --accent: var(--soga);
+  --accent-soft: rgb(var(--andon-rgb) / 0.18);
+  --garden: var(--koke);
+  --lantern: var(--andon);
+  --focus: var(--soga);
+  --danger: var(--bengara);
+
+  --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', Georgia, serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans', sans-serif;
+
+  --ease: cubic-bezier(0.45, 0.05, 0.25, 1);
+  --slow: 1000ms;
+  --slower: 1500ms;
+  --radius: 10px;
+  --measure: 38rem;
+
+  color-scheme: light;
+  accent-color: var(--accent); /* checkboxes, radios and sliders wear the brand, not browser blue */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) {
+    --bg: var(--sumi);
+    --surface: var(--sumi-soft);
+    --surface-strong: var(--sumi-raised);
+    --text: var(--kinari);
+    --text-muted: #b5ad9c;
+    --line: #3b3e44;
+    --accent: var(--andon);
+    --accent-soft: rgb(var(--andon-rgb) / 0.14);
+    --garden: var(--koke-night);
+    --focus: var(--andon);
+    --danger: #e59a8a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='night'] {
+  --bg: var(--sumi);
+  --surface: var(--sumi-soft);
+  --surface-strong: var(--sumi-raised);
+  --text: var(--kinari);
+  --text-muted: #b5ad9c;
+  --line: #3b3e44;
+  --accent: var(--andon);
+  --accent-soft: rgb(var(--andon-rgb) / 0.14);
+  --garden: var(--koke-night);
+  --focus: var(--andon);
+  --danger: #e59a8a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.8;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  transition: background-color var(--slower) var(--ease), color var(--slower) var(--ease);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.75em;
+}
+
+h1 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+
+p { margin: 0 0 1em; }
+
+::selection {
+  background: rgb(var(--andon-rgb) / 0.32);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Layout */
+
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 7rem;
+}
+
+.muted { color: var(--text-muted); }
+.small { font-size: 0.9rem; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+}
+
+.stack > * + * { margin-top: 1.5rem; }
+
+/* Controls */
+
+button,
+.button,
+select,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 0.5em 1.2em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 600ms var(--ease), border-color 600ms var(--ease);
+}
+
+button:hover,
+.button:hover { border-color: var(--accent); }
+
+button.primary,
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+button.quiet {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0.6em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+textarea {
+  width: 100%;
+  min-height: 12rem;
+  resize: vertical;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  line-height: 1.9;
+}
+
+select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.25em 0.5em;
+}
+
+input[type='range'] {
+  accent-color: var(--accent);
+  width: 100%;
+}
+
+/* Gentle arrival */
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--slow) var(--ease);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* Reduced motion: replace movement with stillness (design §8.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Tsugite additions */
+
+:root {
+  --kin: #9a6b16; /* 金 kintsugi gold, by day: the seams */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) { --kin: #e0b25a; }
+}
+:root[data-theme='night'] { --kin: #e0b25a; }
+
+.field { display: block; }
+.field > span,
+.field > legend {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 0.35rem;
+}
+.field textarea { min-height: 4.5rem; }
+input[type='text'] {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5em 0.75em;
+}
+fieldset { border: 0; margin: 0; padding: 0; }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  padding: 0 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+
+.prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A seam between two fragments: a thin gold line with the note on it. */
+.seam {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.95rem;
+}
+.seam::before,
+.seam::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--kin);
+}
+
+.notice { color: var(--garden); }
+.error { color: var(--danger); }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li + li { margin-top: 0.75rem; }

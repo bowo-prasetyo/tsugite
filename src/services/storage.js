@@ -1,0 +1,466 @@
+// Fragments, bindings and works in IndexedDB (design §3, PHASE1.md §3).
+// Nothing here ever leaves the device.
+//
+// Engawa shares this origin and keeps its own database, "engawa". This file
+// only ever opens or deletes the database named DB_NAME (design §2.3).
+import { openDB, deleteDB } from 'idb'
+import { normalizeSeason } from './seasons.js'
+
+export const DB_NAME = 'tsugite'
+const DB_VERSION = 1
+export const SCHEMA_VERSION = 1
+
+const FRAGMENTS = 'fragments'
+const BINDINGS = 'bindings'
+const WORKS = 'works'
+
+export const PART_KEYS = ['happened', 'ordinaryDetail', 'subtleShift']
+export const SENSES = ['sight', 'sound', 'touch', 'smell', 'taste']
+export const FRAGMENT_KINDS = ['scrap', 'line', 'tile', 'engawa']
+export const FORMS = ['vignette', 'linked-verse', 'fable', 'collage']
+export const JOINTS = ['plain', 'gold', 'indigo', 'notch']
+export const MAX_PART = 2000
+export const MAX_TEXT = 6000
+export const MAX_TITLE = 200
+export const MAX_NOTE = 500
+export const MAX_VIGNETTE_SCRAPS = 3
+
+let dbPromise = null
+
+function db() {
+  dbPromise ??= openDB(DB_NAME, DB_VERSION, {
+    upgrade(database, oldVersion) {
+      if (oldVersion < 1) {
+        database.createObjectStore(FRAGMENTS, { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+        database.createObjectStore(BINDINGS, { keyPath: 'id' }).createIndex('workId', 'workId')
+        database.createObjectStore(WORKS, { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+      }
+    },
+  })
+  return dbPromise
+}
+
+/** Close the connection so the database can be deleted. */
+export async function closeDb() {
+  if (dbPromise) {
+    ;(await dbPromise).close()
+    dbPromise = null
+  }
+}
+
+/** Delete Tsugite's database, and only Tsugite's. */
+export async function deleteDatabase() {
+  await closeDb()
+  await deleteDB(DB_NAME)
+}
+
+function newId() {
+  return globalThis.crypto.randomUUID()
+}
+
+// ---------------------------------------------------------------------------
+// Normalization: every record read from a file passes through these.
+
+const isId = (v) => typeof v === 'string' && v.length > 0 && v.length <= 100
+const isTime = (v) => Number.isFinite(v) && v >= 0
+const shortString = (v, max = 100) => (typeof v === 'string' && v.length <= max ? v : null)
+const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+
+export function normalizeParts(raw) {
+  const parts = {}
+  for (const key of PART_KEYS) parts[key] = text(raw?.[key], MAX_PART)
+  return parts
+}
+
+/** The plain text of a scrap: its non-empty parts, joined with blank lines. */
+export function partsToText(parts) {
+  return PART_KEYS.map((k) => parts[k]).filter(Boolean).join('\n\n')
+}
+
+function normalizeSource(raw) {
+  const type = shortString(raw?.type, 40)
+  if (!type) return { type: 'notebook' }
+  const source = { type }
+  for (const key of ['entryId', 'tileId']) if (isId(raw[key])) source[key] = raw[key]
+  return source
+}
+
+/** A valid fragment, or null when the record is not usable. */
+export function normalizeFragment(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  if (!isId(raw.id) || !isTime(raw.createdAt)) return null
+  const kind = FRAGMENT_KINDS.includes(raw.kind) ? raw.kind : null
+  if (!kind) return null
+  const hasParts = raw.parts && typeof raw.parts === 'object'
+  const parts = hasParts ? normalizeParts(raw.parts) : null
+  const body = parts ? partsToText(parts) : text(raw.text, MAX_TEXT)
+  if (!body) return null
+  const fragment = {
+    schemaVersion: SCHEMA_VERSION,
+    id: raw.id,
+    createdAt: raw.createdAt,
+    updatedAt: isTime(raw.updatedAt) ? raw.updatedAt : raw.createdAt,
+    kind,
+    text: body,
+    season: normalizeSeason(raw.season),
+    sensoryTag: SENSES.includes(raw.sensoryTag) ? raw.sensoryTag : null,
+    source: normalizeSource(raw.source),
+    locale: shortString(raw.locale, 10),
+    archived: raw.archived === true,
+  }
+  if (parts) fragment.parts = parts
+  return fragment
+}
+
+export function normalizeBinding(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  const { id, workId, fromFragmentId, toFragmentId, order } = raw
+  if (![id, workId, fromFragmentId, toFragmentId].every(isId)) return null
+  if (!Number.isInteger(order) || order < 0) return null
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id,
+    workId,
+    fromFragmentId,
+    toFragmentId,
+    order,
+    seamNote: text(raw.seamNote, MAX_NOTE),
+    joint: JOINTS.includes(raw.joint) ? raw.joint : 'plain',
+  }
+}
+
+function normalizeBlocks(raw) {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((b) => b && typeof b === 'object' && shortString(b.type, 40) && typeof b.text === 'string')
+    .map((b) => ({ type: b.type, text: b.text.slice(0, MAX_TEXT), ...(b.generated === true ? { generated: true } : {}) }))
+}
+
+export function normalizeWork(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  if (!isId(raw.id) || !isTime(raw.createdAt) || !FORMS.includes(raw.form)) return null
+  const title = text(raw.title, MAX_TITLE)
+  if (!title) return null
+  const fragmentIds = Array.isArray(raw.fragmentIds) ? raw.fragmentIds.filter(isId) : []
+  if (fragmentIds.length === 0 || new Set(fragmentIds).size !== fragmentIds.length) return null
+  if (raw.form === 'vignette' && fragmentIds.length > MAX_VIGNETTE_SCRAPS) return null
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id: raw.id,
+    createdAt: raw.createdAt,
+    updatedAt: isTime(raw.updatedAt) ? raw.updatedAt : raw.createdAt,
+    form: raw.form,
+    title,
+    fragmentIds,
+    bindingIds: Array.isArray(raw.bindingIds) ? raw.bindingIds.filter(isId) : [],
+    content: {
+      blocks: normalizeBlocks(raw.content?.blocks),
+      closingLine: text(raw.content?.closingLine, MAX_NOTE),
+    },
+    aiAssisted: raw.aiAssisted === true,
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bindings: one per neighbouring pair (PHASE1.md §3.3).
+
+const pairKey = (from, to) => `${from}>${to}`
+
+/** Seam notes of existing bindings, keyed by pair. */
+export function notesByPair(bindings) {
+  const notes = {}
+  for (const b of bindings) if (b.seamNote) notes[pairKey(b.fromFragmentId, b.toFragmentId)] = b.seamNote
+  return notes
+}
+
+/**
+ * Bindings for a work's fragments in order. A note is kept for every pair
+ * that appears in `notes` (keyed "from>to").
+ */
+export function buildBindings(workId, fragmentIds, notes = {}, makeId = newId) {
+  const out = []
+  for (let i = 0; i < fragmentIds.length - 1; i++) {
+    const from = fragmentIds[i]
+    const to = fragmentIds[i + 1]
+    out.push({
+      schemaVersion: SCHEMA_VERSION,
+      id: makeId(),
+      workId,
+      fromFragmentId: from,
+      toFragmentId: to,
+      order: i,
+      seamNote: text(notes[pairKey(from, to)], MAX_NOTE),
+      joint: 'plain',
+    })
+  }
+  return out
+}
+
+/** True when bindings form exactly the chain of fragmentIds. */
+export function isChain(fragmentIds, bindings) {
+  if (bindings.length !== Math.max(0, fragmentIds.length - 1)) return false
+  const sorted = [...bindings].sort((a, b) => a.order - b.order)
+  return sorted.every((b, i) => b.order === i && b.fromFragmentId === fragmentIds[i] && b.toFragmentId === fragmentIds[i + 1])
+}
+
+async function replaceBindings(tx, work, bindings) {
+  const store = tx.objectStore(BINDINGS)
+  const old = await store.index('workId').getAllKeys(work.id)
+  for (const key of old) await store.delete(key)
+  for (const b of bindings) await store.put(b)
+  await tx.objectStore(WORKS).put({ ...work, bindingIds: bindings.map((b) => b.id) })
+}
+
+// ---------------------------------------------------------------------------
+// Fragments
+
+/** Newest first. */
+export async function listFragments() {
+  return (await (await db()).getAllFromIndex(FRAGMENTS, 'createdAt')).reverse()
+}
+
+export async function getFragment(id) {
+  return (await (await db()).get(FRAGMENTS, id)) ?? null
+}
+
+export async function countFragments() {
+  return (await db()).count(FRAGMENTS)
+}
+
+/** Save a new three-part scrap. Throws when every part is empty. */
+export async function addScrap({ parts, season = null, sensoryTag = null, locale = null }, now = Date.now()) {
+  const fragment = normalizeFragment({
+    id: newId(),
+    createdAt: now,
+    updatedAt: now,
+    kind: 'scrap',
+    parts,
+    season,
+    sensoryTag,
+    source: { type: 'notebook' },
+    locale,
+  })
+  if (!fragment) throw new Error('A scrap needs at least one line')
+  await (await db()).put(FRAGMENTS, fragment)
+  return fragment
+}
+
+/** Update a scrap's parts, season or sense. */
+export async function updateScrap(id, changes, now = Date.now()) {
+  const database = await db()
+  const existing = await database.get(FRAGMENTS, id)
+  if (!existing) throw new Error('Scrap not found')
+  const fragment = normalizeFragment({ ...existing, ...changes, updatedAt: now })
+  if (!fragment) throw new Error('A scrap needs at least one line')
+  await database.put(FRAGMENTS, fragment)
+  return fragment
+}
+
+/** Set a fragment aside (archived) or bring it back. */
+export async function setArchived(id, archived, now = Date.now()) {
+  return updateScrap(id, { archived: Boolean(archived) }, now)
+}
+
+/** Works that contain a fragment. */
+export async function worksContaining(fragmentId) {
+  return (await listWorks()).filter((w) => w.fragmentIds.includes(fragmentId))
+}
+
+/**
+ * Delete a fragment. Each work that contains it loses it and has its
+ * bindings rebuilt; a work left empty is deleted. One transaction.
+ * Returns { updated, deleted }: the ids of affected works.
+ */
+export async function deleteFragment(id, now = Date.now()) {
+  const tx = (await db()).transaction([FRAGMENTS, BINDINGS, WORKS], 'readwrite')
+  const works = await tx.objectStore(WORKS).getAll()
+  const allBindings = await tx.objectStore(BINDINGS).getAll()
+  const updated = []
+  const deleted = []
+  for (const work of works) {
+    if (!work.fragmentIds.includes(id)) continue
+    const fragmentIds = work.fragmentIds.filter((f) => f !== id)
+    if (fragmentIds.length === 0) {
+      await deleteWorkIn(tx, work.id)
+      deleted.push(work.id)
+      continue
+    }
+    const notes = notesByPair(allBindings.filter((b) => b.workId === work.id))
+    await replaceBindings(tx, { ...work, fragmentIds, updatedAt: now }, buildBindings(work.id, fragmentIds, notes))
+    updated.push(work.id)
+  }
+  await tx.objectStore(FRAGMENTS).delete(id)
+  await tx.done
+  return { updated, deleted }
+}
+
+/** Fragments not bound into any work and not set aside, newest first. */
+export async function unboundFragments() {
+  const [fragments, works] = await Promise.all([listFragments(), listWorks()])
+  const bound = new Set(works.flatMap((w) => w.fragmentIds))
+  return fragments.filter((f) => !f.archived && !bound.has(f.id))
+}
+
+// ---------------------------------------------------------------------------
+// Works
+
+/** Newest first. */
+export async function listWorks() {
+  return (await (await db()).getAllFromIndex(WORKS, 'createdAt')).reverse()
+}
+
+export async function getWork(id) {
+  return (await (await db()).get(WORKS, id)) ?? null
+}
+
+/** A work's bindings in order. */
+export async function getBindings(workId) {
+  const list = await (await db()).getAllFromIndex(BINDINGS, 'workId', workId)
+  return list.sort((a, b) => a.order - b.order)
+}
+
+/**
+ * Create or update a vignette. `seamNotes` maps "from>to" to a note; notes of
+ * pairs that are no longer neighbours are dropped. One transaction.
+ */
+export async function saveVignette({ id = null, title, fragmentIds, seamNotes = {}, closingLine = '' }, now = Date.now()) {
+  const database = await db()
+  const existing = id ? await database.get(WORKS, id) : null
+  if (id && !existing) throw new Error('Vignette not found')
+  const work = normalizeWork({
+    ...(existing ?? {}),
+    id: existing?.id ?? newId(),
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+    form: 'vignette',
+    title,
+    fragmentIds,
+    bindingIds: [],
+    content: { blocks: [], closingLine },
+  })
+  if (!work) throw new Error('A vignette needs a title and one to three scraps')
+  for (const fid of work.fragmentIds) {
+    if (!(await database.get(FRAGMENTS, fid))) throw new Error('A chosen scrap no longer exists')
+  }
+  const tx = database.transaction([BINDINGS, WORKS], 'readwrite')
+  const bindings = buildBindings(work.id, work.fragmentIds, seamNotes)
+  await replaceBindings(tx, work, bindings)
+  await tx.done
+  return { ...work, bindingIds: bindings.map((b) => b.id) }
+}
+
+async function deleteWorkIn(tx, id) {
+  const bindings = tx.objectStore(BINDINGS)
+  for (const key of await bindings.index('workId').getAllKeys(id)) await bindings.delete(key)
+  await tx.objectStore(WORKS).delete(id)
+}
+
+/** Delete a work and its bindings; its fragments stay. */
+export async function deleteWork(id) {
+  const tx = (await db()).transaction([BINDINGS, WORKS], 'readwrite')
+  await deleteWorkIn(tx, id)
+  await tx.done
+}
+
+// ---------------------------------------------------------------------------
+// Whole-notebook backup (PHASE1.md §6.1)
+
+export async function readAll() {
+  const database = await db()
+  const [fragments, bindings, works] = await Promise.all([
+    database.getAll(FRAGMENTS),
+    database.getAll(BINDINGS),
+    database.getAll(WORKS),
+  ])
+  return { fragments, bindings, works }
+}
+
+/**
+ * Merge records from a backup. A new id is added; an existing one is replaced
+ * only by a newer copy. Bindings follow their work. Returns counts.
+ */
+export async function importAll({ fragments = [], bindings = [], works = [] }) {
+  const counts = { added: 0, updated: 0, skipped: 0, invalid: 0 }
+  const goodFragments = []
+  for (const raw of fragments) {
+    const f = normalizeFragment(raw)
+    if (f) goodFragments.push(f)
+    else counts.invalid++
+  }
+  const goodWorks = []
+  for (const raw of works) {
+    const w = normalizeWork(raw)
+    if (w) goodWorks.push(w)
+    else counts.invalid++
+  }
+  const bindingsByWork = new Map()
+  for (const raw of bindings) {
+    const b = normalizeBinding(raw)
+    if (!b) {
+      counts.invalid++
+      continue
+    }
+    if (!bindingsByWork.has(b.workId)) bindingsByWork.set(b.workId, [])
+    bindingsByWork.get(b.workId).push(b)
+  }
+
+  const tx = (await db()).transaction([FRAGMENTS, BINDINGS, WORKS], 'readwrite')
+  const merge = async (storeName, record) => {
+    const store = tx.objectStore(storeName)
+    const existing = await store.get(record.id)
+    if (!existing) {
+      await store.put(record)
+      counts.added++
+      return true
+    }
+    if (record.updatedAt > existing.updatedAt) {
+      await store.put(record)
+      counts.updated++
+      return true
+    }
+    counts.skipped++
+    return false
+  }
+  for (const f of goodFragments) await merge(FRAGMENTS, f)
+  for (const work of goodWorks) {
+    let missing = false
+    for (const fid of work.fragmentIds) if (!(await tx.objectStore(FRAGMENTS).get(fid))) missing = true
+    if (missing) {
+      counts.invalid++
+      continue
+    }
+    if (!(await merge(WORKS, work))) continue
+    const imported = bindingsByWork.get(work.id) ?? []
+    const chain = isChain(work.fragmentIds, imported)
+      ? [...imported].sort((a, b) => a.order - b.order)
+      : buildBindings(work.id, work.fragmentIds, notesByPair(imported))
+    await replaceBindings(tx, work, chain)
+  }
+  await tx.done
+  return counts
+}
+
+// ---------------------------------------------------------------------------
+// Persistent storage (origin-wide: it covers Engawa too).
+
+export async function persistenceStatus() {
+  const storage = globalThis.navigator?.storage
+  if (!storage?.persisted) return null
+  try {
+    return await storage.persisted()
+  } catch {
+    return null
+  }
+}
+
+/** Ask the browser not to evict data. Returns true, false or null (unavailable). */
+export async function requestPersistence() {
+  const storage = globalThis.navigator?.storage
+  if (!storage?.persist) return null
+  try {
+    if (await storage.persisted()) return true
+    return await storage.persist()
+  } catch {
+    return null
+  }
+}

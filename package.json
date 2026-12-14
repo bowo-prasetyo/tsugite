@@ -1,0 +1,35 @@
+{
+  "name": "tsugite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A quiet studio for binding everyday fragments.",
+  "license": "MPL-2.0",
+  "homepage": "https://bowo-prasetyo.github.io/tsugite/",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "validate:data": "node scripts/validate-data.js",
+    "i18n:report": "node scripts/i18n-report.js",
+    "check": "npm run validate:data && npm run i18n:report && npm test && npm run build",
+    "fonts": "python3 scripts/subset-fonts.py",
+    "icons": "node scripts/build-icons.js"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.2.0",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
