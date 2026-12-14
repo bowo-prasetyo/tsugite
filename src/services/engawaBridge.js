@@ -4,6 +4,9 @@
 // Engawa shares this origin. Its database is read here and nowhere else, and
 // only ever read: never created, upgraded, written or deleted. Sealed
 // (passphrase-locked) reflections are counted, never opened.
+//
+// What this reads is a contract kept on both sides: docs/ENGAWA_BRIDGE.md here,
+// and docs/TSUGITE_CONTRACT.md in Engawa, whose tests check its side.
 
 export const ENGAWA_DB = 'engawa'
 const ENTRIES = 'entries'

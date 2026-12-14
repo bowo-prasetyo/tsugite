@@ -2,6 +2,8 @@
 
 How Tsugite brings reflections from [Engawa](https://github.com/bowo-prasetyo/engawa)'s journal in as fragments (design §2.3). This is also the **contract** between the two apps: the few things in Engawa that Tsugite relies on. A change to any of them in Engawa should be checked against this page.
 
+Engawa keeps the same contract from its side in [docs/TSUGITE_CONTRACT.md](https://github.com/bowo-prasetyo/engawa/blob/main/docs/TSUGITE_CONTRACT.md), and its `tests/tsugite-contract.test.js` checks each item against Engawa's own code. The two pages describe one contract: when one changes, update the other, and change this bridge (`src/services/engawaBridge.js`) to match.
+
 ## 1. Principles
 
 * **Only when asked.** Nothing is read until the visitor presses "Look for Engawa's journal" or chooses a file. Tsugite never reads Engawa's data in the background.
