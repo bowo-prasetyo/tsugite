@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Renders the PNG app icons from public/icon.svg with the Chromium that
+// Renders the PNG app icons from public/icon.svg, and the link-preview image
+// public/social-preview.png from docs/brand/social-preview.svg, with the Chromium that
 // Playwright provides. Run after changing the icon: npm run icons
 // (needs `playwright` available; it is not a project dependency).
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -30,4 +31,17 @@ for (const [name, size, source] of targets) {
   writeFileSync(join(root, 'public', name), await page.locator('svg').screenshot({ omitBackground: true }))
   console.log(`public/${name}`)
 }
+
+// The preview uses the self-hosted Shippori Mincho subset, so its Japanese
+// renders the same on any machine. Run `npm run fonts` first if strings changed.
+const font = (weight) =>
+  `@font-face{font-family:'Shippori Mincho';font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(
+    join(root, `src/assets/fonts/shippori-mincho-${weight}.woff2`),
+  ).toString('base64')}) format('woff2')}`
+const preview = readFileSync(join(root, 'docs/brand/social-preview.svg'), 'utf8').replace('<svg ', '<svg width="1280" height="640" ')
+await page.setViewportSize({ width: 1280, height: 640 })
+await page.setContent(`<style>${font(400)}${font(600)}html,body{margin:0}</style>${preview}`)
+await page.evaluate(() => document.fonts.ready)
+writeFileSync(join(root, 'public/social-preview.png'), await page.locator('svg').screenshot())
+console.log('public/social-preview.png')
 await browser.close()

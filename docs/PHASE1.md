@@ -14,11 +14,12 @@ This document turns §4.1 of the [design document](DESIGN.md) into concrete scre
 * About: the philosophy, privacy and the shared origin with Engawa.
 * `en`, `ja` and `id` interfaces; offline use as an installable PWA.
 
-**Not in Phase 1** (planned follow-ups)
+**Phase 1 follow-ups**
 
-* The Engawa bridge and importing Engawa's export file (design §2.3).
-* Per-language pages (`./ja/`, `./id/`) with their own titles and `hreflang` links, as Engawa has. Phase 1 has one page whose language follows the visitor's choice.
-* Anything from Phases 2–4.
+* The Engawa bridge, from this browser or from Engawa's export file (design §2.3): see [ENGAWA_BRIDGE.md](ENGAWA_BRIDGE.md).
+* Per-language pages (`./ja/`, `./id/`) with their own titles and `hreflang` links, as Engawa has (§14).
+
+**Not in Phase 1:** anything from Phases 2–4.
 
 ## 2. Screens & Routes
 
@@ -32,6 +33,7 @@ Hash routes, so GitHub Pages needs no rewrites.
 | `/#/notebook/new` | `BinderView` | Bind a new vignette. Scraps can be preselected with `?with=<id>`. |
 | `/#/notebook/:id` | `VignetteView` | Read a vignette; edit it in the binder or delete it. |
 | `/#/notebook/:id/edit` | `BinderView` | Edit an existing vignette. |
+| `/#/engawa` | `EngawaView` | Bring reflections in from Engawa ([ENGAWA_BRIDGE.md](ENGAWA_BRIDGE.md)). |
 | `/#/settings` | `SettingsView` | Climate, your data, language and light. |
 | `/#/about` | `AboutView` | Philosophy, privacy and the shared origin. |
 
@@ -74,7 +76,7 @@ The entities are those of design §3, at `schemaVersion: 1`, in the IndexedDB da
 
 ### 3.1 Fragment
 
-As design §3.1. Phase 1 writes only `kind: "scrap"` with `source: { type: "notebook" }`. `text` is the non-empty parts joined with blank lines, so later phases can use any fragment without knowing its kind. Limits: each part at most 2,000 characters; `id` at most 100.
+As design §3.1. The notebook writes `kind: "scrap"` with `source: { type: "notebook" }`; the Engawa bridge writes `kind: "engawa"` with no `parts` ([ENGAWA_BRIDGE.md](ENGAWA_BRIDGE.md) §5). `text` is the non-empty parts joined with blank lines, so later phases can use any fragment without knowing its kind. Limits: each part at most 2,000 characters; `id` at most 100.
 
 `archived: true` means *set aside*: hidden from the Workbench and from the binder's list, still shown in the Notebook behind a toggle, still part of any vignette it is in.
 
@@ -198,4 +200,23 @@ Copied and adapted, each with a header comment naming its origin: `sanctuary.css
 
 * **Clear-all keeps the app-shell precache** (§6.4). The design said to clear every `tsugite-` cache; the precache holds no visitor data, and removing it would break offline use.
 * **Vignettes keep `content.blocks` empty** and draw text from their scraps (§3.2), so editing a scrap updates its vignettes.
-* **Per-language pages are deferred** (§1); Phase 1 has one page.
+* **Per-language pages** were deferred from the first Phase 1 release and added as a follow-up (§14).
+
+## 14. Language Pages
+
+Copied from Engawa (its design §7.7) so that search engines and shared links see each language at its own address. Every page is built from the one `index.html` by `scripts/locale-pages.js`:
+
+| Address | Language | `<html>` |
+|---|---|---|
+| `./` | English, also `x-default` | `lang="en"` |
+| `./ja/` | 日本語 | `lang="ja" data-locale="ja"` |
+| `./id/` | Bahasa Indonesia | `lang="id" data-locale="id"` |
+
+* **Per page:** each gets its own `<title>`, description and `<noscript>` from the language's `meta.*` strings, a canonical link, `hreflang` links to the others (and `x-default`), and Open Graph tags with a social preview image. A `sitemap.xml` lists the pages with their alternates.
+* **Absolute URLs** come from `homepage` in `package.json`, or `TSUGITE_SITE_URL` for a fork. Without either, those tags and the sitemap are left out.
+* **Which language shows:** a language page always shows its language, whatever was chosen before, because that is what the search result or link promised. The root page shows the saved choice, then the browser's languages.
+* **Switching language** moves the address to that language's page with `history.replaceState`, keeping the hash route, so a reload or bookmark keeps the language, and the page itself does not reload. Back and Forward follow the address.
+* **Paths:** `src/i18n/pages.js` finds the app root from any page, so data files (`data/prompts.json`) and the service worker always come from the root. The worker is registered once, at the root, with the root as its scope, and covers all three pages.
+* **The social preview** (`public/social-preview.png`, 1280 × 640) is rendered from `docs/brand/social-preview.svg` by `npm run icons`.
+
+Tests: `tests/pages.test.js`, adapted from Engawa's.

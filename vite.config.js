@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
+import { localePages, SOCIAL_IMAGE } from './scripts/locale-pages.js'
 
 // Strict Content Security Policy (design §2.4, PHASE1.md §9), copied from
 // Engawa. Nothing leaves the origin, so everything is 'self'. Added only to
@@ -39,9 +40,12 @@ export default defineConfig({
   plugins: [
     vue(),
     contentSecurityPolicy(),
+    localePages(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: false, // registered in src/main.js with scope './'
+      // Registered in src/main.js instead: the language pages live one folder
+      // down, and the worker must still come from (and cover) the app root.
+      injectRegister: false,
       includeAssets: ['icon.svg', 'icon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
         id: './',
@@ -67,6 +71,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         // Precache everything, fonts and prompts included, so Tsugite works fully offline.
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
+        // Only for link previews on other sites; not needed offline.
+        globIgnores: [SOCIAL_IMAGE],
       },
     }),
   ],
