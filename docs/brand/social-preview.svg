@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640">
+  <title>Tsugite 継手</title>
+  <rect width="1280" height="640" fill="#f7f4eb"/>
+  <g transform="translate(140 196) scale(4)">
+    <path d="M10 24H35V31H27V40H10Z" fill="#1a1b1e"/>
+    <path d="M37 24H54V40H29V33H37Z" fill="#1a1b1e"/>
+    <path d="M36 24V32H28V40" fill="none" stroke="#9a6b16" stroke-width="2"/>
+  </g>
+  <g font-family="Shippori Mincho, serif" fill="#2b2a27">
+    <text x="420" y="330" font-size="112" font-weight="600" letter-spacing="10">継手</text>
+    <text x="700" y="330" font-size="64" fill="#5f5b52" letter-spacing="4">Tsugite</text>
+    <text x="424" y="410" font-size="34" fill="#5f5b52">A quiet studio for binding everyday fragments</text>
+  </g>
+  <line x1="424" y1="440" x2="1164" y2="440" stroke="#9a6b16" stroke-width="2"/>
+</svg>

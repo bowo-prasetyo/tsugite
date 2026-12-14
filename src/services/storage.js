@@ -256,6 +256,26 @@ export async function updateScrap(id, changes, now = Date.now()) {
   return fragment
 }
 
+/**
+ * Add fragments whose ids are not stored yet; existing ones are left as they
+ * are, edits included. Returns { added, already, invalid }.
+ */
+export async function addFragmentsIfAbsent(rawFragments) {
+  const counts = { added: 0, already: 0, invalid: 0 }
+  const tx = (await db()).transaction(FRAGMENTS, 'readwrite')
+  for (const raw of rawFragments) {
+    const fragment = normalizeFragment(raw)
+    if (!fragment) counts.invalid++
+    else if (await tx.store.get(fragment.id)) counts.already++
+    else {
+      await tx.store.put(fragment)
+      counts.added++
+    }
+  }
+  await tx.done
+  return counts
+}
+
 /** Set a fragment aside (archived) or bring it back. */
 export async function setArchived(id, archived, now = Date.now()) {
   return updateScrap(id, { archived: Boolean(archived) }, now)

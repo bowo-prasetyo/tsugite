@@ -1,10 +1,10 @@
-// Adapted from Engawa (src/i18n/index.js), without per-language pages for now
-// (PHASE1.md §1): the one page follows the visitor's chosen language.
+// Adapted from Engawa (src/i18n/index.js), with its per-language pages (PHASE1.md §14).
 import { ref, computed } from 'vue'
 import en from './en.js'
 import ja from './ja.js'
 import id from './id.js'
 import { readSetting, writeSetting } from '../services/settings.js'
+import { appRoot, pageLocale, localeHref } from './pages.js'
 
 export const messages = { en, ja, id }
 export const LOCALES = Object.keys(messages)
@@ -29,7 +29,11 @@ export function format(template, params = {}) {
   )
 }
 
-const initial = readSetting('locale') ?? detectLocale(globalThis.navigator?.languages ?? [])
+// A language's own page (./ja/, ./id/) shows that language, whatever was
+// chosen before: it is what a search result or a shared link promised. The
+// root page keeps the saved choice, then the browser's languages.
+const initial =
+  pageLocale() ?? readSetting('locale') ?? detectLocale(globalThis.navigator?.languages ?? [])
 export const locale = ref(LOCALES.includes(initial) ? initial : 'en')
 
 export function setLocale(next) {
@@ -37,7 +41,51 @@ export function setLocale(next) {
   locale.value = next
   writeSetting('locale', next)
   applyDocumentLang()
+  showLocaleInAddress(next)
 }
+
+/**
+ * Move the address to the chosen language's page without reloading, so a
+ * reload, bookmark or shared link keeps the language. The hash route stays.
+ */
+function showLocaleInAddress(next) {
+  const doc = globalThis.document
+  if (!doc?.location || !globalThis.history?.replaceState) return
+  const from = pageLocale(doc)
+  const href = localeHref(doc.location.href, from, next)
+  if (href !== doc.location.href) {
+    try {
+      history.replaceState(history.state, '', href)
+    } catch {
+      return // e.g. a file:// copy, where the address cannot change
+    }
+  }
+  if (next === 'en') delete doc.documentElement.dataset.locale
+  else doc.documentElement.dataset.locale = next
+}
+
+/**
+ * Back and Forward can cross a language switch, because the switch replaced
+ * the address in place. Follow the address: a language page shows its
+ * language; the root shows the saved choice.
+ */
+const rootHref = globalThis.document?.location ? appRoot(location.href, pageLocale()).href : null
+
+export function followAddress() {
+  const doc = globalThis.document
+  if (!rootHref || !doc.location.href.startsWith(rootHref)) return
+  const folder = /^([a-z]{2})\//.exec(doc.location.href.slice(rootHref.length))?.[1]
+  const page = folder && folder !== 'en' && LOCALES.includes(folder) ? folder : null
+  if (page) doc.documentElement.dataset.locale = page
+  else delete doc.documentElement.dataset.locale
+  const shown = page ?? readSetting('locale') ?? locale.value
+  if (LOCALES.includes(shown) && shown !== locale.value) {
+    locale.value = shown
+    applyDocumentLang()
+  }
+}
+
+if (rootHref) addEventListener('popstate', followAddress)
 
 export function applyDocumentLang() {
   if (!globalThis.document) return

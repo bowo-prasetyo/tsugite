@@ -3,14 +3,18 @@ import './styles/sanctuary.css'
 import App from './App.vue'
 import { createAppRouter } from './router.js'
 import { applyDocumentLang } from './i18n/index.js'
+import { appRoot, pageLocale } from './i18n/pages.js'
 
 applyDocumentLang()
 createApp(App).use(createAppRouter()).mount('#app')
 
-// Offline support. The worker's scope is this app's folder (/tsugite/), never
-// the origin root, which Engawa shares (design §2.3).
+// Offline support. The worker lives at the app root (/tsugite/) and covers
+// every language's page, including ./ja/ and ./id/, which are one folder
+// down. It is never registered at the origin root, which Engawa shares
+// (design §2.3).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' })
+    const root = appRoot(location.href, pageLocale())
+    navigator.serviceWorker.register(new URL('sw.js', root), { scope: root.pathname })
   })
 }

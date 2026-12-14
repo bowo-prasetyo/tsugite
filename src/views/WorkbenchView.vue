@@ -59,6 +59,9 @@ const prompt = computed(() => {
           </p>
         </template>
       </template>
+      <p class="small" style="margin-top: 1.25rem">
+        <RouterLink to="/engawa">{{ t('workbench.fromEngawa') }}</RouterLink>
+      </p>
     </section>
   </div>
 </template>

@@ -16,13 +16,13 @@ describe('daily prompt', () => {
   it('falls back to English text', () => {
     expect(promptText({ text: { en: 'Hello' } }, 'ja')).toBe('Hello')
   })
-  it('loads relative to the page and survives a failed fetch', async () => {
+  it('loads from the app root', async () => {
     const urls = []
     const ok = await loadPrompts(async (url) => {
       urls.push(url)
       return { ok: true, json: async () => [{ id: 'a', text: { en: 'A' } }] }
     })
-    expect(urls).toEqual(['./data/prompts.json'])
+    expect(urls).toEqual([new URL('data/prompts.json', location.href).href])
     expect(ok).toHaveLength(1)
   })
 })

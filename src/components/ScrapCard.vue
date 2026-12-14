@@ -13,6 +13,9 @@ const emit = defineEmits(['saved'])
 const { t, locale } = useI18n()
 const { climate } = useClimate()
 
+// Fragments without parts (e.g. brought in from Engawa) are edited as one text.
+const textOnly = computed(() => Boolean(props.fragment && !props.fragment.parts))
+const plainText = ref(props.fragment && !props.fragment.parts ? props.fragment.text : '')
 const parts = reactive(Object.fromEntries(PART_KEYS.map((k) => [k, props.fragment?.parts?.[k] ?? ''])))
 // A scrap keeps the climate it was written in, even if the setting changed since.
 const seasonClimate = computed(() => props.fragment?.season?.climate ?? climate.value)
@@ -20,7 +23,7 @@ const phase = ref(props.fragment?.season?.phase ?? '')
 const sense = ref(props.fragment?.sensoryTag ?? '')
 const status = ref('')
 const saving = ref(false)
-const hasText = computed(() => PART_KEYS.some((k) => parts[k].trim()))
+const hasText = computed(() => (textOnly.value ? plainText.value.trim() : PART_KEYS.some((k) => parts[k].trim())))
 
 async function save() {
   status.value = ''
@@ -30,7 +33,8 @@ async function save() {
   }
   saving.value = true
   const season = phase.value && seasonClimate.value ? { climate: seasonClimate.value, phase: phase.value } : null
-  const fields = { parts: { ...parts }, season, sensoryTag: sense.value || null }
+  const body = textOnly.value ? { text: plainText.value } : { parts: { ...parts } }
+  const fields = { ...body, season, sensoryTag: sense.value || null }
   try {
     let saved
     if (props.fragment) {
@@ -54,8 +58,12 @@ async function save() {
 
 <template>
   <form class="panel stack scrap-card" @submit.prevent="save">
-    <p class="small muted">{{ t('scrap.hint') }}</p>
-    <label v-for="key in PART_KEYS" :key="key" class="field">
+    <p v-if="!textOnly" class="small muted">{{ t('scrap.hint') }}</p>
+    <label v-if="textOnly" class="field">
+      <span>{{ t('scrap.text') }}</span>
+      <textarea v-model="plainText" rows="8" />
+    </label>
+    <label v-else v-for="key in PART_KEYS" :key="key" class="field">
       <span>{{ t(`scrap.${key}`) }}</span>
       <textarea v-model="parts[key]" rows="2" />
     </label>

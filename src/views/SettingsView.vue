@@ -5,6 +5,8 @@ import { useClimate } from '../composables/useClimate.js'
 import { useTheme } from '../composables/useTheme.js'
 import { CLIMATE_IDS, suggestClimate } from '../services/seasons.js'
 import { importAll, persistenceStatus, readAll, requestPersistence } from '../services/storage.js'
+import { isEngawaExport } from '../services/engawaBridge.js'
+import { RouterLink } from 'vue-router'
 import { BackupError, downloadFile, exportFileName, parseBackup, toBackupJson, toMarkdown } from '../services/exporter.js'
 import { clearAllTsugiteData } from '../services/clear.js'
 
@@ -48,12 +50,22 @@ async function importFile(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
+  const text = await file.text()
+  if (looksLikeEngawa(text)) return report('engawa', t('settings.importIsEngawa'))
   try {
-    const counts = await importAll(parseBackup(await file.text()))
+    const counts = await importAll(parseBackup(text))
     report('notice', t('settings.importDone', counts))
   } catch (e) {
     const key = { 'not-tsugite': 'importNotTsugite', newer: 'importNewer', unreadable: 'importUnreadable' }[e instanceof BackupError ? e.code : '']
     report('error', key ? t(`settings.${key}`) : t('common.storageError'))
+  }
+}
+
+function looksLikeEngawa(text) {
+  try {
+    return isEngawaExport(JSON.parse(text))
+  } catch {
+    return false
   }
 }
 
@@ -104,7 +116,16 @@ async function clearAll() {
         <button type="button" @click="fileInput.click()">{{ t('settings.import') }}</button>
         <input ref="fileInput" type="file" accept="application/json,.json" hidden @change="importFile" />
       </p>
-      <p role="status" class="small" :class="dataStatus.kind">{{ dataStatus.text }}</p>
+      <p role="status" class="small" :class="dataStatus.kind === 'engawa' ? 'notice' : dataStatus.kind">
+        {{ dataStatus.text }}
+        <RouterLink v-if="dataStatus.kind === 'engawa'" to="/engawa">{{ t('engawa.title') }}</RouterLink>
+      </p>
+
+      <div class="panel stack">
+        <h3>{{ t('settings.engawa') }}</h3>
+        <p class="small">{{ t('settings.engawaHint') }}</p>
+        <p><RouterLink to="/engawa">{{ t('settings.engawaLink') }}</RouterLink></p>
+      </div>
 
       <div class="panel stack">
         <h3>{{ t('settings.persistTitle') }}</h3>
