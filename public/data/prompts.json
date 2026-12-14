@@ -1,0 +1,128 @@
+[
+  {
+    "id": "small-kindness",
+    "theme": "kindness",
+    "text": {
+      "en": "What small kindness did you notice today, given or received?",
+      "ja": "今日、気づいた小さな親切は何でしたか？してもらったことでも、したことでも。",
+      "id": "Kebaikan kecil apa yang kamu perhatikan hari ini, yang kamu terima atau yang kamu berikan?"
+    }
+  },
+  {
+    "id": "first-sound",
+    "theme": "sound",
+    "text": {
+      "en": "What was the first sound you remember hearing this morning?",
+      "ja": "今朝、最初に聞こえたことを覚えている音は何ですか？",
+      "id": "Suara apa yang pertama kali kamu ingat dengar pagi ini?"
+    }
+  },
+  {
+    "id": "light-change",
+    "theme": "light",
+    "text": {
+      "en": "Where did the light fall differently than usual?",
+      "ja": "光がいつもと違うところに差していたのは、どこでしたか？",
+      "id": "Di mana cahaya jatuh dengan cara yang berbeda dari biasanya?"
+    }
+  },
+  {
+    "id": "someone-working",
+    "theme": "work",
+    "text": {
+      "en": "Who did you see quietly doing their work today?",
+      "ja": "今日、黙々と自分の仕事をしている人を見かけましたか？",
+      "id": "Siapa yang kamu lihat diam-diam mengerjakan pekerjaannya hari ini?"
+    }
+  },
+  {
+    "id": "small-repair",
+    "theme": "care",
+    "text": {
+      "en": "What did someone mend, tidy or tend today, however small?",
+      "ja": "今日、誰かが直したり、片づけたり、手入れしたりしていたものは？どんなに小さなことでも。",
+      "id": "Apa yang diperbaiki, dirapikan, atau dirawat seseorang hari ini, sekecil apa pun?"
+    }
+  },
+  {
+    "id": "weather-on-skin",
+    "theme": "touch",
+    "text": {
+      "en": "How did the weather feel on your skin today?",
+      "ja": "今日の天気は、肌にどう感じられましたか？",
+      "id": "Bagaimana cuaca hari ini terasa di kulitmu?"
+    }
+  },
+  {
+    "id": "shared-food",
+    "theme": "taste",
+    "text": {
+      "en": "What did you eat or drink today that someone else made?",
+      "ja": "今日、誰かがつくってくれたもので、食べたり飲んだりしたものは？",
+      "id": "Apa yang kamu makan atau minum hari ini yang dibuat oleh orang lain?"
+    }
+  },
+  {
+    "id": "familiar-path",
+    "theme": "place",
+    "text": {
+      "en": "What did you notice on a path you walk every day?",
+      "ja": "毎日歩く道で、何に気づきましたか？",
+      "id": "Apa yang kamu perhatikan di jalan yang kamu lalui setiap hari?"
+    }
+  },
+  {
+    "id": "waiting-moment",
+    "theme": "stillness",
+    "text": {
+      "en": "Where did you wait today, and what did you see while waiting?",
+      "ja": "今日はどこで待ちましたか？待っているあいだに何が見えましたか？",
+      "id": "Di mana kamu menunggu hari ini, dan apa yang kamu lihat selama menunggu?"
+    }
+  },
+  {
+    "id": "scent-memory",
+    "theme": "smell",
+    "text": {
+      "en": "Which smell today reminded you of somewhere or someone?",
+      "ja": "今日、どこかの場所や誰かを思い出させた香りはありましたか？",
+      "id": "Aroma apa hari ini yang mengingatkanmu pada suatu tempat atau seseorang?"
+    }
+  },
+  {
+    "id": "child-or-elder",
+    "theme": "people",
+    "text": {
+      "en": "What did you notice about someone much younger or much older than you?",
+      "ja": "自分よりずっと若い人や、ずっと年上の人について、何か気づいたことは？",
+      "id": "Apa yang kamu perhatikan dari seseorang yang jauh lebih muda atau jauh lebih tua darimu?"
+    }
+  },
+  {
+    "id": "left-behind",
+    "theme": "objects",
+    "text": {
+      "en": "What object did you see that someone had left behind or set down?",
+      "ja": "誰かが置いていったもの、置き忘れたものを見かけましたか？",
+      "id": "Benda apa yang kamu lihat ditinggalkan atau diletakkan seseorang?"
+    }
+  },
+  {
+    "id": "plant-growing",
+    "theme": "nature",
+    "text": {
+      "en": "What growing thing caught your eye today?",
+      "ja": "今日、目にとまった草木や生きものは？",
+      "id": "Tumbuhan atau makhluk hidup apa yang menarik perhatianmu hari ini?"
+    }
+  },
+  {
+    "id": "end-of-day",
+    "theme": "evening",
+    "text": {
+      "en": "What small thing made the end of today a little softer?",
+      "ja": "今日の終わりを少しやわらかくしてくれた、小さなことは？",
+      "id": "Hal kecil apa yang membuat penghujung hari ini sedikit lebih lembut?"
+    }
+  }
+]
