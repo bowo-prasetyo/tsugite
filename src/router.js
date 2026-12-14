@@ -4,6 +4,10 @@ import ScrapView from './views/ScrapView.vue'
 import NotebookView from './views/NotebookView.vue'
 import BinderView from './views/BinderView.vue'
 import VignetteView from './views/VignetteView.vue'
+import VerseView from './views/VerseView.vue'
+import VerseComposerView from './views/VerseComposerView.vue'
+import VerseReadView from './views/VerseReadView.vue'
+import VerseCardsView from './views/VerseCardsView.vue'
 import SettingsView from './views/SettingsView.vue'
 import EngawaView from './views/EngawaView.vue'
 import AboutView from './views/AboutView.vue'
@@ -17,6 +21,11 @@ export const routes = [
   { path: '/notebook/new', component: BinderView, meta: { title: 'binder.titleNew' } },
   { path: '/notebook/:id', component: VignetteView, props: true, meta: { title: 'notebook.vignettes' } },
   { path: '/notebook/:id/edit', component: BinderView, props: true, meta: { title: 'binder.titleEdit' } },
+  { path: '/verse', component: VerseView, meta: { title: 'verse.title' } },
+  { path: '/verse/new', component: VerseComposerView, meta: { title: 'verse.composeNew' } },
+  { path: '/verse/cards', component: VerseCardsView, meta: { title: 'verse.cardsTitle' } },
+  { path: '/verse/:id', component: VerseReadView, props: true, meta: { title: 'verse.title' } },
+  { path: '/verse/:id/edit', component: VerseComposerView, props: true, meta: { title: 'verse.composeEdit' } },
   { path: '/engawa', component: EngawaView, meta: { title: 'engawa.title' } },
   { path: '/settings', component: SettingsView, meta: { title: 'settings.title' } },
   { path: '/about', component: AboutView, meta: { title: 'about.title' } },

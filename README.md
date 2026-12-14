@@ -4,7 +4,7 @@
 
 A quiet studio for binding everyday fragments: a private notebook where small observations are gathered and joined into vignettes, and later into linked verse, fables and keepsake collages. A sibling of [Engawa](https://github.com/bowo-prasetyo/engawa). It runs entirely in the browser, stores everything on your device, and never connects visitors to each other.
 
-**Status:** Phase 1, the Everyday Vignette Notebook, is live, with its follow-ups: bringing reflections in from Engawa, and a page per language (English at the root, Japanese at `./ja/`, Indonesian at `./id/`). See the [design document](docs/DESIGN.md), the [brand identity](docs/BRAND.md), the [Phase 1 notes](docs/PHASE1.md) and the [Engawa bridge](docs/ENGAWA_BRIDGE.md).
+**Status:** Phase 1, the Everyday Vignette Notebook, is live, with its follow-ups: bringing reflections in from Engawa, and a page per language (English at the root, Japanese at `./ja/`, Indonesian at `./id/`). Phase 2, the Linked-Verse & Haiku Studio, adds linked verses with a gentle rhythm guide, seasonal and sensory tiles, and opening verses to answer. See the [design document](docs/DESIGN.md), the [brand identity](docs/BRAND.md), the [Phase 1 notes](docs/PHASE1.md), the [Phase 2 notes](docs/PHASE2.md) and the [Engawa bridge](docs/ENGAWA_BRIDGE.md).
 
 ## Development
 
@@ -16,7 +16,7 @@ npm run dev      # local server with hot reload
 npm run check    # data validation, tests and production build
 ```
 
-`npm run fonts` rebuilds the self-hosted font subset after you change UI strings or prompts (needs Python with `fonttools` and `brotli`). `npm run icons` renders the PNG app icons from `public/icon.svg` and the link-preview image from `docs/brand/social-preview.svg` (needs Playwright's Chromium).
+`npm run fonts` rebuilds the self-hosted font subset after you change UI strings, prompts, tiles or cards (needs Python with `fonttools` and `brotli`). `npm run icons` renders the PNG app icons from `public/icon.svg` and the link-preview image from `docs/brand/social-preview.svg` (needs Playwright's Chromium).
 
 The language pages, their `hreflang` links and `sitemap.xml` take their absolute URLs from `homepage` in `package.json`; a fork sets its own there, or `TSUGITE_SITE_URL` when building.
 
@@ -26,7 +26,13 @@ Both apps are served from `bowo-prasetyo.github.io`, so they share the browser's
 
 ## Contributing
 
-Daily prompts live in `public/data/prompts.json`, in English, Japanese and Indonesian. `npm run validate:data` checks them.
+Curated content lives in `public/data`, in English, Japanese and Indonesian, and `npm run validate:data` checks it:
+
+* `prompts.json`: daily noticing prompts.
+* `verse-tiles.json`: seasonal tiles (by climate family and phase) and sensory tiles, a few words each.
+* `verse-cards.json`: original three-line opening verses, written for each language's own rhythm rather than translated word for word, with a kana reading for the Japanese. The tests check that each one counts 5-7-5 in Japanese and Indonesian.
+
+See [docs/PHASE2.md](docs/PHASE2.md) §5–6 for the shapes.
 
 ## License
 

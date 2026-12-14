@@ -241,6 +241,8 @@ Phases 1–4 each produce a complete, releasable static web application on GitHu
 
 ### 4.2 Phase 2: Linked-Verse & Haiku Fragment Studio (`/#/verse`): *Poetic Rhythm & Ma*
 
+*Implementation notes: [PHASE2.md](PHASE2.md).*
+
 * **Inspiration:** Japanese *renga* (linked verse) and *haiku*, placing two distinct images side by side so meaning emerges in the empty space (*ma*) between them.
 * **Core Experience:**
   * **Fragment & Seasonal Tiles:** Visitors pull lines from their Phase 1 scraps alongside curated seasonal and sensory tiles from `/data/verse-tiles.json` (in English, Japanese and Indonesian), filtered by their chosen climate (§3.4).
@@ -294,6 +296,7 @@ tsugite/
 │   └── data/
 │       ├── prompts.json          # daily notebook prompts (en, ja, id)
 │       ├── verse-tiles.json      # Phase 2 seasonal (by climate) & sensory tiles
+│       ├── verse-cards.json      # Phase 2 opening verses for call-and-response
 │       └── fables.json           # Phase 3 deterministic story loom graphs
 ├── src/
 │   ├── main.js, App.vue, router.js

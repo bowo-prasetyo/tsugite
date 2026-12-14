@@ -39,3 +39,20 @@ export function normalizeSeason(raw) {
 export function phaseKey(climate, phase) {
   return `season.${climate === 'tropical' ? 'tropical' : 'temperate'}.${phase}`
 }
+
+/** The tile family of a climate: both temperate hemispheres share one (PHASE2.md §5). */
+export function climateFamily(climate) {
+  if (!isClimate(climate)) return null
+  return climate === 'tropical' ? 'tropical' : 'temperate'
+}
+
+/**
+ * The phase of the current month for a temperate climate (March is early
+ * spring in the north; the south is six months on), else null: the tropical
+ * seasons vary too much by place to guess (PHASE2.md §5.2).
+ */
+export function currentPhase(climate, date = new Date()) {
+  if (climateFamily(climate) !== 'temperate') return null
+  const shift = climate === 'temperate-south' ? 6 : 0
+  return TEMPERATE[(date.getMonth() - 2 + shift + 12) % 12]
+}

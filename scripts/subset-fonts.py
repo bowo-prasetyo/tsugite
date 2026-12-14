@@ -30,12 +30,15 @@ WEIGHTS = {400: "ShipporiMincho-Regular.ttf", 600: "ShipporiMincho-SemiBold.ttf"
 
 def text_sources():
     yield from sorted((ROOT / "src" / "i18n").glob("*.js"))
-    yield ROOT / "public" / "data" / "prompts.json"
+    for name in ("prompts.json", "verse-tiles.json", "verse-cards.json"):
+        yield ROOT / "public" / "data" / name
 
 
 def characters():
     chars = {chr(c) for c in range(0x20, 0x7F)}  # printable ASCII
-    chars |= set("…‘’“”–—·、。「」『』（）！？：・ー〜")
+    chars |= set("…‘’“”–—·、。「」『』（）！？：・ー〜＋")
+    # Every hiragana and katakana, so verses and their readings in kana (PHASE2.md §7) stay in one face.
+    chars |= {chr(c) for c in range(0x3041, 0x3097)} | {chr(c) for c in range(0x30A1, 0x30FB)}
     for path in text_sources():
         chars |= set(path.read_text(encoding="utf-8"))
     return {c for c in chars if not c.isspace() or c == " "}

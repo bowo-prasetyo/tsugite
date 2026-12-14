@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addScrap, deleteDatabase, importAll, readAll, saveVignette } from '../src/services/storage.js'
+import { addScrap, deleteDatabase, importAll, readAll, saveLinkedVerse, saveVignette } from '../src/services/storage.js'
 import { BackupError, exportFileName, parseBackup, toBackupJson, toMarkdown } from '../src/services/exporter.js'
 
 const sortById = (list) => [...list].sort((a, b) => a.id.localeCompare(b.id))
@@ -99,6 +99,42 @@ describe('toMarkdown', () => {
     expect(md.indexOf('## Unbound scraps')).toBeGreaterThan(md.indexOf('Golden crescent'))
     expect(md).toContain('Loose scrap')
     expect(md.split('Leaves swept')).toHaveLength(2) // bound scraps are not repeated
+  })
+})
+
+describe('linked verses', () => {
+  const verse = () =>
+    saveLinkedVerse(
+      {
+        title: 'Persimmons',
+        stanzas: [
+          { key: 'a', text: '塀の上\nご自由にとて\n柿いくつ', reading: 'へいのうえ\nごじゆうにとて\nかきいくつ' },
+          { key: 'b', text: 'dusk on the wall\nwho took the last one' },
+        ],
+        notes: { 'a>b': 'the wall' },
+        countAs: 'en',
+      },
+      5000,
+    )
+  it('round-trip through a backup, readings and counting language included', async () => {
+    await seed()
+    await verse()
+    const before = await readAll()
+    await deleteDatabase()
+    expect(await importAll(parseBackup(toBackupJson(before)))).toMatchObject({ invalid: 0, added: 7 })
+    const after = normalized(await readAll())
+    expect(after).toEqual(normalized(before))
+    expect(after.fragments.some((f) => f.reading === 'へいのうえ\nごじゆうにとて\nかきいくつ')).toBe(true)
+    expect(after.works.find((w) => w.form === 'linked-verse').content.countAs).toBe('en')
+  })
+  it('appear in Markdown after vignettes, lines kept apart, and are not repeated as scraps', async () => {
+    await seed()
+    await verse()
+    const md = toMarkdown(await readAll(), { locale: 'en' })
+    expect(md.indexOf('## Linked verses')).toBeGreaterThan(md.indexOf('## Vignettes'))
+    expect(md).toContain('### Persimmons')
+    expect(md).toContain('塀の上  \nご自由にとて  \n柿いくつ  \n\n*the wall*\n\ndusk on the wall  \nwho took the last one  ')
+    expect(md.split('dusk on the wall')).toHaveLength(2)
   })
 })
 

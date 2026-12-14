@@ -9,6 +9,10 @@ const { t, formatDate } = useI18n()
 const router = useRouter()
 const { data, error } = useLoad(async () => {
   const work = await getWork(props.id)
+  if (work?.form === 'linked-verse') {
+    router.replace(`/verse/${work.id}`)
+    return { work: null, moved: true }
+  }
   if (!work) return { work: null }
   const [bindings, fragments] = await Promise.all([getBindings(work.id), Promise.all(work.fragmentIds.map(getFragment))])
   return { work, bindings, fragments }
@@ -24,7 +28,7 @@ async function remove() {
 <template>
   <div class="page">
     <p v-if="error" class="error">{{ t('common.storageError') }}</p>
-    <p v-else-if="data && !data.work">{{ t('vignette.notFound') }} <RouterLink to="/notebook">{{ t('nav.notebook') }}</RouterLink></p>
+    <p v-else-if="data && !data.work && !data.moved">{{ t('vignette.notFound') }} <RouterLink to="/notebook">{{ t('nav.notebook') }}</RouterLink></p>
     <article v-else-if="data">
       <header>
         <h1 class="visitor-text">{{ data.work.title }}</h1>
