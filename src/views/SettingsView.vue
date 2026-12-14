@@ -39,7 +39,7 @@ async function backup() {
 
 async function markdown() {
   try {
-    const labels = { title: t('markdown.title'), vignettes: t('markdown.vignettes'), scraps: t('markdown.scraps') }
+    const labels = { title: t('markdown.title'), vignettes: t('markdown.vignettes'), verses: t('markdown.verses'), scraps: t('markdown.scraps') }
     downloadFile(exportFileName('md'), toMarkdown(await readAll(), { locale: locale.value, labels }), 'text/markdown')
   } catch {
     report('error', t('common.storageError'))

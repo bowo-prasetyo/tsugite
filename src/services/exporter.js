@@ -1,5 +1,5 @@
 // Backup, import and Markdown export (PHASE1.md §6). Download helper adapted from Engawa.
-import { SCHEMA_VERSION } from './storage.js'
+import { SCHEMA_VERSION, SCRAP_KINDS } from './storage.js'
 
 export const APP_ID = 'tsugite'
 
@@ -48,11 +48,11 @@ export function parseBackup(textContent) {
 }
 
 /**
- * The notebook as Markdown: vignettes, then unbound scraps.
- * `labels` holds translated headings: { title, vignettes, scraps }.
+ * The notebook as Markdown: vignettes, linked verses, then unbound scraps.
+ * `labels` holds translated headings: { title, vignettes, verses, scraps }.
  */
 export function toMarkdown({ fragments, bindings, works }, { locale = 'en', labels = {} } = {}) {
-  const l = { title: 'Tsugite notebook', vignettes: 'Vignettes', scraps: 'Unbound scraps', ...labels }
+  const l = { title: 'Tsugite notebook', vignettes: 'Vignettes', verses: 'Linked verses', scraps: 'Unbound scraps', ...labels }
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long' })
   const byId = new Map(fragments.map((f) => [f.id, f]))
   const quote = (s) => s.split('\n').map((line) => (line ? `> ${line}` : '>')).join('\n')
@@ -70,8 +70,21 @@ export function toMarkdown({ fragments, bindings, works }, { locale = 'en', labe
     })
     if (work.content.closingLine) out.push(quote(work.content.closingLine), '')
   }
+  const verses = works.filter((w) => w.form === 'linked-verse').sort((a, b) => a.createdAt - b.createdAt)
+  if (verses.length) out.push(`## ${l.verses}`, '')
+  for (const work of verses) {
+    out.push(`### ${work.title}`, '', `*${date.format(new Date(work.createdAt))}*`, '')
+    const links = bindings.filter((b) => b.workId === work.id).sort((a, b) => a.order - b.order)
+    work.fragmentIds.forEach((fid, i) => {
+      const fragment = byId.get(fid)
+      // Two trailing spaces keep each line of verse on its own line.
+      if (fragment) out.push(fragment.text.split('\n').map((line) => `${line}  `).join('\n'), '')
+      const note = links[i]?.seamNote
+      if (note && i < work.fragmentIds.length - 1) out.push(`*${note}*`, '')
+    })
+  }
   const bound = new Set(works.flatMap((w) => w.fragmentIds))
-  const loose = fragments.filter((f) => !bound.has(f.id)).sort((a, b) => a.createdAt - b.createdAt)
+  const loose = fragments.filter((f) => !bound.has(f.id) && SCRAP_KINDS.includes(f.kind)).sort((a, b) => a.createdAt - b.createdAt)
   if (loose.length) out.push(`## ${l.scraps}`, '')
   for (const fragment of loose) out.push(`### ${date.format(new Date(fragment.createdAt))}`, '', fragment.text, '')
   return out.join('\n')

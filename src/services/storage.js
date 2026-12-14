@@ -24,6 +24,13 @@ export const MAX_TEXT = 6000
 export const MAX_TITLE = 200
 export const MAX_NOTE = 500
 export const MAX_VIGNETTE_SCRAPS = 3
+export const MAX_VERSE_STANZAS = 12
+export const COUNT_AS = ['en', 'id']
+/** Fragments shown as scraps; stanzas (line, tile) belong to their verse (PHASE2.md §4.1). */
+export const SCRAP_KINDS = ['scrap', 'engawa']
+const STANZA_KINDS = ['line', 'tile']
+
+export const isScrap = (f) => SCRAP_KINDS.includes(f?.kind)
 
 let dbPromise = null
 
@@ -81,7 +88,7 @@ function normalizeSource(raw) {
   const type = shortString(raw?.type, 40)
   if (!type) return { type: 'notebook' }
   const source = { type }
-  for (const key of ['entryId', 'tileId']) if (isId(raw[key])) source[key] = raw[key]
+  for (const key of ['entryId', 'tileId', 'fragmentId']) if (isId(raw[key])) source[key] = raw[key]
   return source
 }
 
@@ -109,6 +116,8 @@ export function normalizeFragment(raw) {
     archived: raw.archived === true,
   }
   if (parts) fragment.parts = parts
+  const reading = text(raw.reading, MAX_TEXT)
+  if (reading) fragment.reading = reading
   return fragment
 }
 
@@ -144,6 +153,12 @@ export function normalizeWork(raw) {
   const fragmentIds = Array.isArray(raw.fragmentIds) ? raw.fragmentIds.filter(isId) : []
   if (fragmentIds.length === 0 || new Set(fragmentIds).size !== fragmentIds.length) return null
   if (raw.form === 'vignette' && fragmentIds.length > MAX_VIGNETTE_SCRAPS) return null
+  if (raw.form === 'linked-verse' && fragmentIds.length > MAX_VERSE_STANZAS) return null
+  const content = {
+    blocks: normalizeBlocks(raw.content?.blocks),
+    closingLine: text(raw.content?.closingLine, MAX_NOTE),
+  }
+  if (raw.form === 'linked-verse') content.countAs = COUNT_AS.includes(raw.content?.countAs) ? raw.content.countAs : 'en'
   return {
     schemaVersion: SCHEMA_VERSION,
     id: raw.id,
@@ -153,10 +168,7 @@ export function normalizeWork(raw) {
     title,
     fragmentIds,
     bindingIds: Array.isArray(raw.bindingIds) ? raw.bindingIds.filter(isId) : [],
-    content: {
-      blocks: normalizeBlocks(raw.content?.blocks),
-      closingLine: text(raw.content?.closingLine, MAX_NOTE),
-    },
+    content,
     aiAssisted: raw.aiAssisted === true,
   }
 }
@@ -314,9 +326,14 @@ export async function deleteFragment(id, now = Date.now()) {
   return { updated, deleted }
 }
 
-/** Fragments not bound into any work and not set aside, newest first. */
+/** Scraps (and reflections from Engawa), newest first: no verse stanzas. */
+export async function listScraps() {
+  return (await listFragments()).filter(isScrap)
+}
+
+/** Scraps not bound into any work and not set aside, newest first. */
 export async function unboundFragments() {
-  const [fragments, works] = await Promise.all([listFragments(), listWorks()])
+  const [fragments, works] = await Promise.all([listScraps(), listWorks()])
   const bound = new Set(works.flatMap((w) => w.fragmentIds))
   return fragments.filter((f) => !f.archived && !bound.has(f.id))
 }
@@ -375,11 +392,97 @@ async function deleteWorkIn(tx, id) {
   await tx.objectStore(WORKS).delete(id)
 }
 
-/** Delete a work and its bindings; its fragments stay. */
+/** Delete stanza fragments (never scraps) that no work other than `workId` uses. */
+async function deleteOwnedStanzas(tx, fragmentIds, workId) {
+  if (fragmentIds.length === 0) return
+  const others = (await tx.objectStore(WORKS).getAll()).filter((w) => w.id !== workId)
+  const used = new Set(others.flatMap((w) => w.fragmentIds))
+  const fragments = tx.objectStore(FRAGMENTS)
+  for (const fid of fragmentIds) {
+    if (used.has(fid)) continue
+    const fragment = await fragments.get(fid)
+    if (fragment && STANZA_KINDS.includes(fragment.kind)) await fragments.delete(fid)
+  }
+}
+
+/**
+ * Delete a work and its bindings. Scraps stay; a linked verse's stanzas go
+ * with it unless another work uses them (PHASE2.md §4.1).
+ */
 export async function deleteWork(id) {
-  const tx = (await db()).transaction([BINDINGS, WORKS], 'readwrite')
+  const tx = (await db()).transaction([FRAGMENTS, BINDINGS, WORKS], 'readwrite')
+  const work = await tx.objectStore(WORKS).get(id)
   await deleteWorkIn(tx, id)
+  if (work) await deleteOwnedStanzas(tx, work.fragmentIds, id)
   await tx.done
+}
+
+/**
+ * Create or update a linked verse (PHASE2.md §4.3). Each stanza is
+ * { key, id?, text, reading?, kind?, source? }: `id` names a stanza of this
+ * verse already saved, `key` is any id unique within the call. `notes` maps
+ * "keyA>keyB" to the link note between two neighbouring stanzas. Empty
+ * stanzas are dropped; stanzas taken out are deleted unless used elsewhere.
+ * One transaction.
+ */
+export async function saveLinkedVerse({ id = null, title = '', stanzas, notes = {}, countAs = 'en', locale = null }, now = Date.now()) {
+  const kept = (stanzas ?? [])
+    .map((s, i) => ({ ...s, key: s.key ?? s.id ?? String(i), text: text(s.text, MAX_TEXT) }))
+    .filter((s) => s.text)
+  if (kept.length === 0 || kept.length > MAX_VERSE_STANZAS) throw new Error(`A linked verse needs one to ${MAX_VERSE_STANZAS} stanzas`)
+  const keys = kept.map((s) => s.key)
+  const ids = kept.map((s) => s.id).filter(Boolean)
+  if (new Set(keys).size !== keys.length || new Set(ids).size !== ids.length) throw new Error('A stanza appears twice')
+  const database = await db()
+  const existing = id ? await database.get(WORKS, id) : null
+  if (id && existing?.form !== 'linked-verse') throw new Error('Linked verse not found')
+  const owned = new Set(existing?.fragmentIds ?? [])
+  const tx = database.transaction([FRAGMENTS, BINDINGS, WORKS], 'readwrite')
+  const fragmentsStore = tx.objectStore(FRAGMENTS)
+
+  const fragmentIds = []
+  const idOfKey = {}
+  for (const stanza of kept) {
+    const before = stanza.id && owned.has(stanza.id) ? await fragmentsStore.get(stanza.id) : null
+    const reading = text(stanza.reading, MAX_TEXT)
+    const fragment = normalizeFragment({
+      ...(before ?? {}),
+      id: before?.id ?? newId(),
+      createdAt: before?.createdAt ?? now,
+      updatedAt: before && before.text === stanza.text && (before.reading ?? '') === reading ? before.updatedAt : now,
+      kind: before?.kind ?? (STANZA_KINDS.includes(stanza.kind) ? stanza.kind : 'line'),
+      text: stanza.text,
+      reading,
+      source: before?.source ?? stanza.source ?? { type: 'verse' },
+      locale: before?.locale ?? locale,
+    })
+    await fragmentsStore.put(fragment)
+    fragmentIds.push(fragment.id)
+    idOfKey[stanza.key] = fragment.id
+  }
+
+  const pairNotes = {}
+  for (let i = 0; i < kept.length - 1; i++) {
+    const note = notes[`${kept[i].key}>${kept[i + 1].key}`]
+    if (note) pairNotes[`${idOfKey[kept[i].key]}>${idOfKey[kept[i + 1].key]}`] = note
+  }
+  const firstLine = kept[0].text.split('\n').find((l) => l.trim())
+  const work = normalizeWork({
+    ...(existing ?? {}),
+    id: existing?.id ?? newId(),
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+    form: 'linked-verse',
+    title: text(title, MAX_TITLE) || firstLine,
+    fragmentIds,
+    bindingIds: [],
+    content: { blocks: [], closingLine: '', countAs },
+  })
+  const bindings = buildBindings(work.id, fragmentIds, pairNotes)
+  await replaceBindings(tx, work, bindings)
+  await deleteOwnedStanzas(tx, [...owned].filter((f) => !fragmentIds.includes(f)), work.id)
+  await tx.done
+  return { ...work, bindingIds: bindings.map((b) => b.id) }
 }
 
 // ---------------------------------------------------------------------------

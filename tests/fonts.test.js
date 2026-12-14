@@ -8,11 +8,16 @@ const available = new Set([...glyphs.covered, ...glyphs.missingFromFont])
 const strings = (node) => (typeof node === 'string' ? [node] : Object.values(node).flatMap(strings))
 
 describe('self-hosted font subset', () => {
-  it('covers every character in the UI strings and prompts', () => {
-    const prompts = JSON.parse(readFileSync('public/data/prompts.json', 'utf8'))
-    const text = [...strings(messages), ...prompts.flatMap((p) => Object.values(p.text))].join('')
+  it('covers every character in the UI strings, prompts, tiles and cards', () => {
+    const data = ['prompts.json', 'verse-tiles.json', 'verse-cards.json'].flatMap((name) =>
+      JSON.parse(readFileSync(`public/data/${name}`, 'utf8')).flatMap((item) => [...strings(item.text), ...strings(item.reading ?? {})]),
+    )
+    const text = [...strings(messages), ...data].join('')
     const missing = [...new Set(text)].filter((c) => !/\s/.test(c) && !available.has(c))
     expect(missing.join(''), 'Run `npm run fonts` to rebuild the font subset').toBe('')
+  })
+  it('covers all hiragana and katakana, for verses written in kana', () => {
+    for (const c of 'あいうえおゃゅょっんアイウエオャュョッンー') expect(available.has(c), c).toBe(true)
   })
   it('ships the font license', () => {
     expect(readdirSync('src/assets/fonts')).toContain('OFL.txt')

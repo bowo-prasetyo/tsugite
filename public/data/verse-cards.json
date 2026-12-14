@@ -1,0 +1,181 @@
+[
+  {
+    "id": "persimmon-wall",
+    "deck": "neighbours",
+    "season": {
+      "climate": "temperate",
+      "phases": [
+        "autumn",
+        "late-autumn"
+      ]
+    },
+    "text": {
+      "en": "persimmons set out\non the wall for anyone —\nthe dusk turning cold",
+      "ja": "塀の上\nご自由にとて\n柿いくつ",
+      "id": "kesemek matang\ndi pagar, untuk orang —\nsenja pun dingin"
+    },
+    "reading": {
+      "ja": "へいのうえ\nごじゆうにとて\nかきいくつ"
+    }
+  },
+  {
+    "id": "first-train-broom",
+    "deck": "neighbours",
+    "text": {
+      "en": "before the first train\na neighbour sweeps the corner —\nthe street feels cared for",
+      "ja": "始発前\n角を掃く音\n町やさし",
+      "id": "sebelum fajar\nnenek menyapu jalan —\nlorong terawat"
+    },
+    "reading": {
+      "ja": "しはつまえ\nかどをはくおと\nまちやさし"
+    }
+  },
+  {
+    "id": "bus-stop-breath",
+    "deck": "neighbours",
+    "season": {
+      "climate": "temperate",
+      "phases": [
+        "early-winter",
+        "winter",
+        "late-winter"
+      ]
+    },
+    "text": {
+      "en": "waiting for the bus\ntwo strangers' breath rising white\ninto the same cloud",
+      "ja": "バス待ちの\n白息ふたつ\n雲ひとつ",
+      "id": "antre bus pagi\ndua napas memutih —\nmenyatu awan"
+    },
+    "reading": {
+      "ja": "ばすまちの\nしらいきふたつ\nくもひとつ"
+    }
+  },
+  {
+    "id": "tin-roof-rain",
+    "deck": "weather",
+    "season": {
+      "climate": "tropical",
+      "phases": [
+        "wet"
+      ]
+    },
+    "text": {
+      "en": "rain on the tin roof\nthe whole house becomes a drum —\nwe hush and listen",
+      "ja": "トタン打つ\n雨に家ごと\n太鼓なり",
+      "id": "hujan, atap seng\nrumah menjadi gendang —\nkami terdiam"
+    },
+    "reading": {
+      "ja": "とたんうつ\nあめにいえごと\nたいこなり"
+    }
+  },
+  {
+    "id": "undecided-wind",
+    "deck": "weather",
+    "season": {
+      "climate": "tropical",
+      "phases": [
+        "transition"
+      ]
+    },
+    "text": {
+      "en": "the wind can't decide\nlaundry lifting, laundry still —\nthe sky holds its breath",
+      "ja": "風迷う\n揺れて止まって\n干した布",
+      "id": "angin pun ragu\njemuran naik, turun —\nlangit tertahan"
+    },
+    "reading": {
+      "ja": "かぜまよう\nゆれてとまって\nほしたぬの"
+    }
+  },
+  {
+    "id": "dry-season-kite",
+    "deck": "weather",
+    "season": {
+      "climate": "tropical",
+      "phases": [
+        "dry"
+      ]
+    },
+    "text": {
+      "en": "dry fields, cracked and pale\nabove them a child's kite climbs\nriding the hot wind",
+      "ja": "ひび割れた\n田の上高く\n凧のぼる",
+      "id": "sawah merekah\nlayangan anak naik —\nangin kemarau"
+    },
+    "reading": {
+      "ja": "ひびわれた\nたのうえたかく\nたこのぼる"
+    }
+  },
+  {
+    "id": "first-snow-footprints",
+    "deck": "weather",
+    "season": {
+      "climate": "temperate",
+      "phases": [
+        "early-winter",
+        "winter"
+      ]
+    },
+    "text": {
+      "en": "first snow this morning\nonly the cat's small footprints\ncross the empty yard",
+      "ja": "初雪や\n猫の足あと\n庭よぎる",
+      "id": "salju pertama\njejak kucing melintas\nhalaman sunyi"
+    },
+    "reading": {
+      "ja": "はつゆきや\nねこのあしあと\nにわよぎる"
+    }
+  },
+  {
+    "id": "fog-bridge",
+    "deck": "weather",
+    "text": {
+      "en": "morning fog so thick\nthe far end of the bridge\nis only a sound",
+      "ja": "朝霧や\n橋の向こうは\n音ばかり",
+      "id": "pagi berkabut\nujung jembatan tinggal\nsuara saja"
+    },
+    "reading": {
+      "ja": "あさぎりや\nはしのむこうは\nおとばかり"
+    }
+  },
+  {
+    "id": "bicycle-bell",
+    "deck": "small-things",
+    "text": {
+      "en": "a bicycle bell\nsomewhere past the bakery —\nand then, warm bread smell",
+      "ja": "自転車の\nベルが遠のく\nパン屋の香",
+      "id": "kring, bel sepeda\nlewat di depan toko —\ndan wangi roti"
+    },
+    "reading": {
+      "ja": "じてんしゃの\nべるがとおのく\nぱんやのか"
+    }
+  },
+  {
+    "id": "petal-cat",
+    "deck": "small-things",
+    "season": {
+      "climate": "temperate",
+      "phases": [
+        "spring",
+        "late-spring"
+      ]
+    },
+    "text": {
+      "en": "one petal drifting\nonto the sleeping cat's back —\nit does not wake up",
+      "ja": "ひとひらや\n眠る猫の背\n目覚めずに",
+      "id": "kelopak jatuh\ndi punggung kucing tidur —\ntetap terlelap"
+    },
+    "reading": {
+      "ja": "ひとひらや\nねむるねこのせ\nめざめずに"
+    }
+  },
+  {
+    "id": "noodle-steam",
+    "deck": "small-things",
+    "text": {
+      "en": "steam from the noodles\nthe cook hums a song I knew\na long time ago",
+      "ja": "湯気越しに\n鼻歌ひとつ\nなつかしき",
+      "id": "uap dari mi\nsi koki bersenandung —\nlagu yang dulu"
+    },
+    "reading": {
+      "ja": "ゆげごしに\nはなうたひとつ\nなつかしき"
+    }
+  }
+]

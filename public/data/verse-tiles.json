@@ -1,0 +1,553 @@
+[
+  {
+    "id": "plum-blossoms",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "late-winter",
+      "early-spring"
+    ],
+    "text": {
+      "en": "plum blossoms",
+      "ja": "梅の花",
+      "id": "bunga plum"
+    }
+  },
+  {
+    "id": "thaw",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "early-spring"
+    ],
+    "text": {
+      "en": "snow beginning to melt",
+      "ja": "雪解け",
+      "id": "salju mulai mencair"
+    }
+  },
+  {
+    "id": "spring-haze",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "spring",
+      "late-spring"
+    ],
+    "text": {
+      "en": "spring haze",
+      "ja": "春霞",
+      "id": "kabut musim semi"
+    }
+  },
+  {
+    "id": "falling-petals",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "spring"
+    ],
+    "text": {
+      "en": "petals on the wind",
+      "ja": "花吹雪",
+      "id": "kelopak terbawa angin"
+    }
+  },
+  {
+    "id": "new-green",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "late-spring",
+      "early-summer"
+    ],
+    "text": {
+      "en": "new green leaves",
+      "ja": "新緑",
+      "id": "daun-daun hijau muda"
+    }
+  },
+  {
+    "id": "early-summer-rain",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "early-summer"
+    ],
+    "text": {
+      "en": "early-summer rain",
+      "ja": "五月雨",
+      "id": "hujan awal musim panas"
+    }
+  },
+  {
+    "id": "cicadas",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "summer",
+      "late-summer"
+    ],
+    "text": {
+      "en": "cicadas",
+      "ja": "蝉の声",
+      "id": "suara tonggeret"
+    }
+  },
+  {
+    "id": "evening-cool",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "summer"
+    ],
+    "text": {
+      "en": "the cool of evening",
+      "ja": "夕涼み",
+      "id": "sejuknya senja"
+    }
+  },
+  {
+    "id": "distant-fireworks",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "late-summer"
+    ],
+    "text": {
+      "en": "distant fireworks",
+      "ja": "遠花火",
+      "id": "kembang api di kejauhan"
+    }
+  },
+  {
+    "id": "first-autumn-wind",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "early-autumn"
+    ],
+    "text": {
+      "en": "the first autumn wind",
+      "ja": "初秋の風",
+      "id": "angin pertama musim gugur"
+    }
+  },
+  {
+    "id": "insect-voices",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "early-autumn",
+      "autumn"
+    ],
+    "text": {
+      "en": "insects singing at night",
+      "ja": "虫の音",
+      "id": "serangga bernyanyi di malam hari"
+    }
+  },
+  {
+    "id": "harvest-moon",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "autumn"
+    ],
+    "text": {
+      "en": "the harvest moon",
+      "ja": "名月",
+      "id": "bulan purnama musim panen"
+    }
+  },
+  {
+    "id": "persimmons",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "autumn",
+      "late-autumn"
+    ],
+    "text": {
+      "en": "ripe persimmons",
+      "ja": "熟れた柿",
+      "id": "kesemek matang"
+    }
+  },
+  {
+    "id": "falling-leaves",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "late-autumn"
+    ],
+    "text": {
+      "en": "falling leaves",
+      "ja": "落ち葉",
+      "id": "daun-daun gugur"
+    }
+  },
+  {
+    "id": "first-frost",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "late-autumn",
+      "early-winter"
+    ],
+    "text": {
+      "en": "first frost",
+      "ja": "初霜",
+      "id": "embun beku pertama"
+    }
+  },
+  {
+    "id": "first-snow",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "early-winter",
+      "winter"
+    ],
+    "text": {
+      "en": "first snow",
+      "ja": "初雪",
+      "id": "salju pertama"
+    }
+  },
+  {
+    "id": "white-breath",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "winter"
+    ],
+    "text": {
+      "en": "breath turning white",
+      "ja": "白い息",
+      "id": "napas yang memutih"
+    }
+  },
+  {
+    "id": "winter-sun",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "early-winter",
+      "winter",
+      "late-winter"
+    ],
+    "text": {
+      "en": "thin winter sunlight",
+      "ja": "冬の日差し",
+      "id": "sinar matahari musim dingin"
+    }
+  },
+  {
+    "id": "lengthening-days",
+    "kind": "season",
+    "climate": "temperate",
+    "phases": [
+      "late-winter"
+    ],
+    "text": {
+      "en": "the days growing longer",
+      "ja": "日脚伸ぶ",
+      "id": "siang yang mulai memanjang"
+    }
+  },
+  {
+    "id": "afternoon-downpour",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "wet"
+    ],
+    "text": {
+      "en": "an afternoon downpour",
+      "ja": "午後のスコール",
+      "id": "hujan deras sore hari"
+    }
+  },
+  {
+    "id": "puddles",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "wet"
+    ],
+    "text": {
+      "en": "puddles on the road",
+      "ja": "道の水たまり",
+      "id": "genangan di jalan"
+    }
+  },
+  {
+    "id": "frogs-after-rain",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "wet"
+    ],
+    "text": {
+      "en": "frogs after the rain",
+      "ja": "雨上がりの蛙",
+      "id": "katak selepas hujan"
+    }
+  },
+  {
+    "id": "laundry-indoors",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "wet"
+    ],
+    "text": {
+      "en": "laundry drying indoors",
+      "ja": "部屋干しの洗濯物",
+      "id": "jemuran di dalam rumah"
+    }
+  },
+  {
+    "id": "sudden-wind",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "transition"
+    ],
+    "text": {
+      "en": "a sudden wind",
+      "ja": "にわかの風",
+      "id": "angin yang tiba-tiba"
+    }
+  },
+  {
+    "id": "undecided-sky",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "transition"
+    ],
+    "text": {
+      "en": "a sky that cannot decide",
+      "ja": "迷う空",
+      "id": "langit yang ragu"
+    }
+  },
+  {
+    "id": "dragonflies",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "transition",
+      "dry"
+    ],
+    "text": {
+      "en": "dragonflies in swarms",
+      "ja": "群れ飛ぶとんぼ",
+      "id": "capung beterbangan"
+    }
+  },
+  {
+    "id": "dust-on-leaves",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "dry"
+    ],
+    "text": {
+      "en": "dust on the leaves",
+      "ja": "葉の上の砂ぼこり",
+      "id": "debu di dedaunan"
+    }
+  },
+  {
+    "id": "cracked-fields",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "dry"
+    ],
+    "text": {
+      "en": "cracked rice fields",
+      "ja": "ひび割れた田",
+      "id": "sawah yang merekah"
+    }
+  },
+  {
+    "id": "mango-season",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "dry"
+    ],
+    "text": {
+      "en": "mango season",
+      "ja": "マンゴーの季節",
+      "id": "musim mangga"
+    }
+  },
+  {
+    "id": "kites",
+    "kind": "season",
+    "climate": "tropical",
+    "phases": [
+      "dry"
+    ],
+    "text": {
+      "en": "kites over the fields",
+      "ja": "野をわたる凧",
+      "id": "layang-layang di atas ladang"
+    }
+  },
+  {
+    "id": "window-lamp",
+    "kind": "sense",
+    "sense": "sight",
+    "text": {
+      "en": "a lamp in a window",
+      "ja": "窓の灯り",
+      "id": "lampu di jendela"
+    }
+  },
+  {
+    "id": "bowl-steam",
+    "kind": "sense",
+    "sense": "sight",
+    "text": {
+      "en": "steam from a bowl",
+      "ja": "椀の湯気",
+      "id": "uap dari mangkuk"
+    }
+  },
+  {
+    "id": "wall-shadow",
+    "kind": "sense",
+    "sense": "sight",
+    "text": {
+      "en": "a shadow on the wall",
+      "ja": "壁の影",
+      "id": "bayang di dinding"
+    }
+  },
+  {
+    "id": "bicycle-bell",
+    "kind": "sense",
+    "sense": "sound",
+    "text": {
+      "en": "a bicycle bell",
+      "ja": "自転車のベル",
+      "id": "bel sepeda"
+    }
+  },
+  {
+    "id": "broom-on-stone",
+    "kind": "sense",
+    "sense": "sound",
+    "text": {
+      "en": "a broom on stone",
+      "ja": "石を掃く音",
+      "id": "suara sapu di batu"
+    }
+  },
+  {
+    "id": "distant-train",
+    "kind": "sense",
+    "sense": "sound",
+    "text": {
+      "en": "a distant train",
+      "ja": "遠くの電車",
+      "id": "kereta di kejauhan"
+    }
+  },
+  {
+    "id": "warm-cup",
+    "kind": "sense",
+    "sense": "touch",
+    "text": {
+      "en": "a warm cup in both hands",
+      "ja": "両手に温かい湯呑み",
+      "id": "cangkir hangat di kedua tangan"
+    }
+  },
+  {
+    "id": "cool-floor",
+    "kind": "sense",
+    "sense": "touch",
+    "text": {
+      "en": "cool floorboards",
+      "ja": "ひんやりした床",
+      "id": "lantai kayu yang sejuk"
+    }
+  },
+  {
+    "id": "wind-on-neck",
+    "kind": "sense",
+    "sense": "touch",
+    "text": {
+      "en": "wind on the back of the neck",
+      "ja": "首すじの風",
+      "id": "angin di tengkuk"
+    }
+  },
+  {
+    "id": "rain-on-dust",
+    "kind": "sense",
+    "sense": "smell",
+    "text": {
+      "en": "the smell of rain on dust",
+      "ja": "土埃に雨の匂い",
+      "id": "bau hujan di tanah kering"
+    }
+  },
+  {
+    "id": "rice-cooking",
+    "kind": "sense",
+    "sense": "smell",
+    "text": {
+      "en": "rice cooking",
+      "ja": "ご飯の炊ける匂い",
+      "id": "harum nasi yang ditanak"
+    }
+  },
+  {
+    "id": "cut-grass",
+    "kind": "sense",
+    "sense": "smell",
+    "text": {
+      "en": "fresh-cut grass",
+      "ja": "刈ったばかりの草",
+      "id": "rumput yang baru dipotong"
+    }
+  },
+  {
+    "id": "salt-lips",
+    "kind": "sense",
+    "sense": "taste",
+    "text": {
+      "en": "salt on the lips",
+      "ja": "唇の塩",
+      "id": "asin di bibir"
+    }
+  },
+  {
+    "id": "bitter-tea",
+    "kind": "sense",
+    "sense": "taste",
+    "text": {
+      "en": "bitter tea",
+      "ja": "苦いお茶",
+      "id": "teh yang pahit"
+    }
+  },
+  {
+    "id": "first-bite",
+    "kind": "sense",
+    "sense": "taste",
+    "text": {
+      "en": "the sweetness of a first bite",
+      "ja": "最初のひと口の甘さ",
+      "id": "manis gigitan pertama"
+    }
+  }
+]

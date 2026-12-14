@@ -4,7 +4,7 @@ import { computed, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { useLoad } from '../composables/useLoad.js'
-import { MAX_VIGNETTE_SCRAPS, getBindings, getWork, listFragments, listWorks, notesByPair, saveVignette } from '../services/storage.js'
+import { MAX_VIGNETTE_SCRAPS, getBindings, getWork, listScraps, listWorks, notesByPair, saveVignette } from '../services/storage.js'
 
 const props = defineProps({ id: { type: String, default: null } })
 const { t, formatDate } = useI18n()
@@ -18,8 +18,9 @@ const closingLine = ref('')
 const status = ref('')
 
 const { data, error } = useLoad(async () => {
-  const [fragments, works] = await Promise.all([listFragments(), listWorks()])
-  const work = props.id ? await getWork(props.id) : null
+  const [fragments, works] = await Promise.all([listScraps(), listWorks()])
+  const found = props.id ? await getWork(props.id) : null
+  const work = found?.form === 'vignette' ? found : null
   if (work) {
     chosen.value = [...work.fragmentIds]
     Object.assign(notes, notesByPair(await getBindings(work.id)))
