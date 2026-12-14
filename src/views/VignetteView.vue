@@ -2,15 +2,15 @@
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { useLoad } from '../composables/useLoad.js'
-import { deleteWork, getBindings, getFragment, getWork } from '../services/storage.js'
+import { deleteWork, getBindings, getFragment, getWork, workPath } from '../services/storage.js'
 
 const props = defineProps({ id: { type: String, required: true } })
 const { t, formatDate } = useI18n()
 const router = useRouter()
 const { data, error } = useLoad(async () => {
   const work = await getWork(props.id)
-  if (work?.form === 'linked-verse') {
-    router.replace(`/verse/${work.id}`)
+  if (work && work.form !== 'vignette') {
+    router.replace(workPath(work))
     return { work: null, moved: true }
   }
   if (!work) return { work: null }

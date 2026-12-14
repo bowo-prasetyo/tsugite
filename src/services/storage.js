@@ -25,6 +25,8 @@ export const MAX_TITLE = 200
 export const MAX_NOTE = 500
 export const MAX_VIGNETTE_SCRAPS = 3
 export const MAX_VERSE_STANZAS = 12
+export const MIN_FABLE_SCRAPS = 2
+export const MAX_FABLE_SCRAPS = 3
 export const COUNT_AS = ['en', 'id']
 /** Fragments shown as scraps; stanzas (line, tile) belong to their verse (PHASE2.md §4.1). */
 export const SCRAP_KINDS = ['scrap', 'engawa']
@@ -142,7 +144,13 @@ function normalizeBlocks(raw) {
   if (!Array.isArray(raw)) return []
   return raw
     .filter((b) => b && typeof b === 'object' && shortString(b.type, 40) && typeof b.text === 'string')
-    .map((b) => ({ type: b.type, text: b.text.slice(0, MAX_TEXT), ...(b.generated === true ? { generated: true } : {}) }))
+    .map((b) => ({
+      type: b.type,
+      text: b.text.slice(0, MAX_TEXT),
+      ...(isId(b.fragmentId) ? { fragmentId: b.fragmentId } : {}),
+      ...(shortString(b.beatId) ? { beatId: b.beatId } : {}),
+      ...(b.generated === true ? { generated: true } : {}),
+    }))
 }
 
 export function normalizeWork(raw) {
@@ -154,11 +162,16 @@ export function normalizeWork(raw) {
   if (fragmentIds.length === 0 || new Set(fragmentIds).size !== fragmentIds.length) return null
   if (raw.form === 'vignette' && fragmentIds.length > MAX_VIGNETTE_SCRAPS) return null
   if (raw.form === 'linked-verse' && fragmentIds.length > MAX_VERSE_STANZAS) return null
+  if (raw.form === 'fable' && fragmentIds.length > MAX_FABLE_SCRAPS) return null
   const content = {
     blocks: normalizeBlocks(raw.content?.blocks),
     closingLine: text(raw.content?.closingLine, MAX_NOTE),
   }
   if (raw.form === 'linked-verse') content.countAs = COUNT_AS.includes(raw.content?.countAs) ? raw.content.countAs : 'en'
+  if (raw.form === 'fable') {
+    content.companionVoice = shortString(raw.content?.companionVoice) ?? ''
+    content.fableId = shortString(raw.content?.fableId) ?? ''
+  }
   return {
     schemaVersion: SCHEMA_VERSION,
     id: raw.id,
@@ -384,6 +397,49 @@ export async function saveVignette({ id = null, title, fragmentIds, seamNotes = 
   await replaceBindings(tx, work, bindings)
   await tx.done
   return { ...work, bindingIds: bindings.map((b) => b.id) }
+}
+
+/**
+ * Save a woven fable (PHASE3.md §6): `fragmentIds` in the order they were
+ * woven, `blocks` from loom.weave, `seamNotes` keyed "from>to". Fables are
+ * not edited afterwards. One transaction.
+ */
+export async function saveFable(
+  { title, fragmentIds, blocks, seamNotes = {}, closingLine = '', companionVoice, fableId },
+  now = Date.now(),
+) {
+  const work = normalizeWork({
+    id: newId(),
+    createdAt: now,
+    updatedAt: now,
+    form: 'fable',
+    title,
+    fragmentIds,
+    bindingIds: [],
+    content: { blocks, closingLine, companionVoice, fableId },
+  })
+  if (!work || work.fragmentIds.length < MIN_FABLE_SCRAPS) throw new Error('A fable needs a title and two or three scraps')
+  const woven = work.content.blocks.filter((b) => b.type === 'weave').map((b) => b.fragmentId)
+  if (woven.join() !== work.fragmentIds.join()) throw new Error('The woven scraps do not match the fable')
+  const database = await db()
+  const tx = database.transaction([FRAGMENTS, BINDINGS, WORKS], 'readwrite')
+  for (const fid of work.fragmentIds) {
+    if (!isScrap(await tx.objectStore(FRAGMENTS).get(fid))) {
+      tx.abort()
+      await tx.done.catch(() => {})
+      throw new Error('A chosen scrap no longer exists')
+    }
+  }
+  const bindings = buildBindings(work.id, work.fragmentIds, seamNotes)
+  await replaceBindings(tx, work, bindings)
+  await tx.done
+  return { ...work, bindingIds: bindings.map((b) => b.id) }
+}
+
+/** Where a work is read: each form has its own reader. */
+export function workPath(work) {
+  const base = { 'linked-verse': '/verse', fable: '/loom' }[work?.form] ?? '/notebook'
+  return `${base}/${work.id}`
 }
 
 async function deleteWorkIn(tx, id) {

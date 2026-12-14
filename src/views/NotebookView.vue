@@ -16,6 +16,7 @@ const active = computed(() => data.value?.fragments.filter((f) => !f.archived) ?
 const aside = computed(() => data.value?.fragments.filter((f) => f.archived) ?? [])
 const vignettes = computed(() => data.value?.works.filter((w) => w.form === 'vignette') ?? [])
 const verses = computed(() => data.value?.works.filter((w) => w.form === 'linked-verse') ?? [])
+const fables = computed(() => data.value?.works.filter((w) => w.form === 'fable') ?? [])
 </script>
 
 <template>
@@ -49,6 +50,18 @@ const verses = computed(() => data.value?.works.filter((w) => w.form === 'linked
             <RouterLink :to="`/verse/${w.id}`" class="panel work-item">
               <span class="work-title">{{ w.title }}</span>
               <span class="small muted">{{ formatDate(w.createdAt, { dateStyle: 'medium' }) }} · {{ t('notebook.stanzaCount', { count: w.fragmentIds.length }) }}</span>
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+
+      <section v-if="fables.length" aria-labelledby="fables">
+        <h2 id="fables">{{ t('notebook.fables') }}</h2>
+        <ul class="list">
+          <li v-for="w in fables" :key="w.id">
+            <RouterLink :to="`/loom/${w.id}`" class="panel work-item">
+              <span class="work-title">{{ w.title }}</span>
+              <span class="small muted">{{ formatDate(w.createdAt, { dateStyle: 'medium' }) }} · {{ t('notebook.scrapCount', { count: w.fragmentIds.length }) }}</span>
             </RouterLink>
           </li>
         </ul>

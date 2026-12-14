@@ -16,6 +16,8 @@ const { t } = useI18n()
     <p>{{ t('about.privacy2') }}</p>
     <h2>{{ t('about.siblingTitle') }}</h2>
     <p>{{ t('about.sibling') }}</p>
+    <h2>{{ t('about.companionsTitle') }}</h2>
+    <p>{{ t('about.companions') }}</p>
     <p class="small muted">
       {{ t('about.source') }}
       <a href="https://github.com/bowo-prasetyo/tsugite" rel="noopener">{{ t('about.sourceLink') }}</a>

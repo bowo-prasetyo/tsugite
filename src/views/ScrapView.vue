@@ -2,7 +2,7 @@
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { useLoad } from '../composables/useLoad.js'
-import { deleteFragment, getFragment, setArchived, worksContaining } from '../services/storage.js'
+import { deleteFragment, getFragment, setArchived, workPath, worksContaining } from '../services/storage.js'
 import ScrapCard from '../components/ScrapCard.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -52,12 +52,13 @@ async function remove() {
         <h2 id="bound-into">{{ t('scrap.inVignettes') }}</h2>
         <p v-if="data.works.length === 0" class="muted">{{ t('scrap.notBound') }}</p>
         <ul v-else class="list">
-          <li v-for="w in data.works" :key="w.id"><RouterLink :to="`/notebook/${w.id}`">{{ w.title }}</RouterLink></li>
+          <li v-for="w in data.works" :key="w.id"><RouterLink :to="workPath(w)">{{ w.title }}</RouterLink></li>
         </ul>
       </section>
 
       <p class="row">
         <RouterLink :to="{ path: '/notebook/new', query: { with: data.fragment.id } }" class="button">{{ t('scrap.bindThis') }}</RouterLink>
+        <RouterLink :to="{ path: '/loom/new', query: { with: data.fragment.id } }" class="button">{{ t('scrap.weaveThis') }}</RouterLink>
         <button type="button" @click="toggleAside">{{ data.fragment.archived ? t('scrap.bringBack') : t('scrap.setAside') }}</button>
         <button type="button" class="danger" @click="remove">{{ t('common.delete') }}</button>
       </p>

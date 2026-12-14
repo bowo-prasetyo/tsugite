@@ -1,18 +1,8 @@
 // Linked-verse helpers (PHASE2.md): curated tiles and cards, and lines to pull.
-import { dataUrl } from '../i18n/pages.js'
+import { loadData } from './data.js'
 import { climateFamily } from './seasons.js'
 
-const caches = {}
-
-/** Load a curated data file from the app root; an empty list when unavailable. */
-export async function loadData(name, fetcher = globalThis.fetch, url = dataUrl(name)) {
-  caches[name] ??= fetcher(url)
-    .then((r) => (r.ok ? r.json() : []))
-    .catch(() => [])
-  const list = await caches[name]
-  if (!Array.isArray(list) || list.length === 0) delete caches[name]
-  return Array.isArray(list) ? list : []
-}
+export { loadData }
 
 export const loadTiles = (fetcher, url) => loadData('verse-tiles.json', fetcher, url)
 export const loadCards = (fetcher, url) => loadData('verse-cards.json', fetcher, url)
