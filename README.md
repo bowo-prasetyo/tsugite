@@ -1,8 +1,10 @@
 # Tsugite (継手)
 
+<img src="docs/brand/mark.svg" alt="The Tsugite mark: a pillar of three timbers joined by gold seams" width="64" height="64" />
+
 A quiet studio for binding everyday fragments: a private notebook where small observations are gathered and joined into vignettes, and later into linked verse, fables and keepsake collages. A sibling of [Engawa](https://github.com/bowo-prasetyo/engawa). It runs entirely in the browser, stores everything on your device, and never connects visitors to each other.
 
-**Status:** Phase 1, the Everyday Vignette Notebook, is live, with its follow-ups: bringing reflections in from Engawa, and a page per language (English at the root, Japanese at `./ja/`, Indonesian at `./id/`). See the [design document](docs/DESIGN.md), the [Phase 1 notes](docs/PHASE1.md) and the [Engawa bridge](docs/ENGAWA_BRIDGE.md).
+**Status:** Phase 1, the Everyday Vignette Notebook, is live, with its follow-ups: bringing reflections in from Engawa, and a page per language (English at the root, Japanese at `./ja/`, Indonesian at `./id/`). See the [design document](docs/DESIGN.md), the [brand identity](docs/BRAND.md), the [Phase 1 notes](docs/PHASE1.md) and the [Engawa bridge](docs/ENGAWA_BRIDGE.md).
 
 ## Development
 

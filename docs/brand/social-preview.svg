@@ -1,15 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640">
-  <title>Tsugite 継手</title>
+  <title>Tsugite 継手 · A quiet studio for everyday fragments</title>
+  <!-- 1280 x 640; everything sits inside the central 1200 x 628 so 1.91:1 crops lose only
+       ground. Rendered to public/social-preview.png by `npm run icons`, with the bundled
+       Shippori Mincho. The lines are the subtitles of meta.title in src/i18n. -->
+  <defs>
+    <mask id="seams">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M16 27H36V23H48M16 45H28V41H48" fill="none" stroke="#000" stroke-width="7"/>
+    </mask>
+  </defs>
   <rect width="1280" height="640" fill="#f7f4eb"/>
-  <g transform="translate(140 196) scale(4)">
-    <path d="M10 24H35V31H27V40H10Z" fill="#1a1b1e"/>
-    <path d="M37 24H54V40H29V33H37Z" fill="#1a1b1e"/>
-    <path d="M36 24V32H28V40" fill="none" stroke="#9a6b16" stroke-width="2"/>
+  <g transform="translate(118 149) scale(4.4)">
+    <rect x="16" y="8" width="32" height="48" rx="1.5" fill="#1a1b1e" mask="url(#seams)"/>
+    <path d="M16 27H36V23H48M16 45H28V41H48" fill="none" stroke="#e0b25a" stroke-width="3.5"/>
   </g>
-  <g font-family="Shippori Mincho, serif" fill="#2b2a27">
-    <text x="420" y="330" font-size="112" font-weight="600" letter-spacing="10">継手</text>
-    <text x="700" y="330" font-size="64" fill="#5f5b52" letter-spacing="4">Tsugite</text>
-    <text x="424" y="410" font-size="34" fill="#5f5b52">A quiet studio for binding everyday fragments</text>
+  <g font-family="Shippori Mincho, serif">
+    <text x="470" y="206" font-size="88" font-weight="600" letter-spacing="7" fill="#1a1b1e">継手</text>
+    <text x="680" y="206" font-size="52" letter-spacing="3" fill="#5f5b52">Tsugite</text>
+    <text x="472" y="290" font-size="36" fill="#2b2a27">A quiet studio for everyday fragments</text>
+    <text x="472" y="356" font-size="26" fill="#5f5b52">日々のかけらを綴じる静かな工房</text>
+    <text x="472" y="402" font-size="24" fill="#5f5b52">Studio tenang untuk serpihan sehari-hari</text>
   </g>
-  <line x1="424" y1="440" x2="1164" y2="440" stroke="#9a6b16" stroke-width="2"/>
+  <!-- A rule with one stepped joint, in kintsugi gold. -->
+  <path d="M96 514H640V506H1184" fill="none" stroke="#9a6b16" stroke-width="2"/>
+  <text x="640" y="572" text-anchor="middle" font-family="Shippori Mincho, serif" font-size="19" fill="#5f5b52" letter-spacing="0.5">Private notebook  ·  Works offline  ·  No accounts, no tracking  ·  A sibling of Engawa 縁側</text>
 </svg>

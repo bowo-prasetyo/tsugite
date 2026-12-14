@@ -1,5 +1,6 @@
-/* Tsugite theme, copied from Engawa (src/styles/sanctuary.css) so both apps feel like
-   sibling rooms in the same house (design §6). Tsugite's additions are at the end. */
+/* Tsugite theme: Engawa's paper, ink and type (so both apps feel like sibling rooms
+   in the same house, design §6), with Tsugite's own indigo and kintsugi gold
+   (docs/BRAND.md). Tsugite's additions are at the end. */
 
 
 /* Self-hosted subset of Shippori Mincho (SIL OFL 1.1, see assets/fonts/OFL.txt).
@@ -19,17 +20,22 @@
 }
 
 :root {
-  /* Brand palette (docs/BRAND.md). Named for what they recall: paper, ink,
-     the lantern, soga-dyed batik and the garden's moss. */
+  /* Brand palette (docs/BRAND.md). Shared with Engawa: washi, kinari, sumi,
+     koke and bengara, so the two apps feel like rooms in one house. Tsugite's
+     own: ai indigo, the craftsman's dye, and kin, the gold of the seams. */
   --washi: #f7f4eb; /* 和紙 paper: day ground */
   --kinari: #ece6d6; /* 生成 unbleached cloth: day surfaces, night text */
   --sumi: #1a1b1e; /* 墨 ink: night ground */
   --sumi-soft: #24262a;
   --sumi-raised: #2d3035;
-  --andon: #e09f5a; /* 行灯 lantern amber: night accent, the lit mark */
-  --andon-rgb: 224 159 90;
-  --soga: #8c5320; /* soga batik brown: amber deepened for AA on every day surface */
-  --koke: #56683a; /* 苔 moss: the garden, by day */
+  --ai: #2f4a72; /* 藍 indigo: day accent (nila, batik's other dye) */
+  --ai-night: #9fb5d8; /* indigo, faded in the wash: night accent */
+  --ai-rgb: 47 74 114;
+  --ai-night-rgb: 159 181 216;
+  --kon: #1f2d4a; /* 紺 deep indigo: the icon tile */
+  --kin-day: #9a6b16; /* 金 kintsugi gold, by day: seams and rules (lines only, not text) */
+  --kin-night: #e0b25a; /* 金 kintsugi gold, by night and in the mark */
+  --koke: #56683a; /* 苔 moss: notices, by day */
   --koke-night: #a3b585; /* moss, by night */
   --bengara: #8a3324; /* 弁柄 red ochre: warnings, by day */
 
@@ -40,11 +46,11 @@
   --text: #2b2a27;
   --text-muted: #5f5b52;
   --line: #d8d0bd;
-  --accent: var(--soga);
-  --accent-soft: rgb(var(--andon-rgb) / 0.18);
+  --accent: var(--ai);
+  --accent-soft: rgb(var(--ai-rgb) / 0.12);
+  --kin: var(--kin-day);
   --garden: var(--koke);
-  --lantern: var(--andon);
-  --focus: var(--soga);
+  --focus: var(--ai);
   --danger: var(--bengara);
 
   --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', Georgia, serif;
@@ -68,10 +74,11 @@
     --text: var(--kinari);
     --text-muted: #b5ad9c;
     --line: #3b3e44;
-    --accent: var(--andon);
-    --accent-soft: rgb(var(--andon-rgb) / 0.14);
+    --accent: var(--ai-night);
+    --accent-soft: rgb(var(--ai-night-rgb) / 0.14);
+    --kin: var(--kin-night);
     --garden: var(--koke-night);
-    --focus: var(--andon);
+    --focus: var(--ai-night);
     --danger: #e59a8a;
     color-scheme: dark;
   }
@@ -84,10 +91,11 @@
   --text: var(--kinari);
   --text-muted: #b5ad9c;
   --line: #3b3e44;
-  --accent: var(--andon);
-  --accent-soft: rgb(var(--andon-rgb) / 0.14);
+  --accent: var(--ai-night);
+  --accent-soft: rgb(var(--ai-night-rgb) / 0.14);
+  --kin: var(--kin-night);
   --garden: var(--koke-night);
-  --focus: var(--andon);
+  --focus: var(--ai-night);
   --danger: #e59a8a;
   color-scheme: dark;
 }
@@ -132,7 +140,7 @@ h3 { font-size: 1.1rem; }
 p { margin: 0 0 1em; }
 
 ::selection {
-  background: rgb(var(--andon-rgb) / 0.32);
+  background: rgb(224 178 90 / 0.32); /* kin gold, as in the mark */
 }
 
 a {
@@ -289,14 +297,6 @@ input[type='range'] {
 
 /* ------------------------------------------------------------------------
    Tsugite additions */
-
-:root {
-  --kin: #9a6b16; /* 金 kintsugi gold, by day: the seams */
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='day']) { --kin: #e0b25a; }
-}
-:root[data-theme='night'] { --kin: #e0b25a; }
 
 .field { display: block; }
 .field > span,
