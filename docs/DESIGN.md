@@ -343,7 +343,7 @@ tsugite/
   * All inference runs inside the visitor's own browser (WebGPU or the browser's built-in `LanguageModel` API), so **visitor writing never leaves the device**, even with AI assistance on.
   * Before any download, the Model Manager names the host that will receive the file requests and the exact size.
   * Generated text is always labeled, in the app and in every export.
-* **Shared Visual Language with *Engawa*:** The same *washi* (`#F7F4EB`) and *sumi* (`#1A1B1E`) palette, subsetted *Shippori Mincho* typography, WCAG 2.2 AA contrast and `prefers-reduced-motion` support, so both apps feel like sibling rooms in the same quiet house.
+* **Shared Visual Language with *Engawa*:** The same *washi* (`#F7F4EB`) and *sumi* (`#1A1B1E`) grounds, subsetted *Shippori Mincho* typography, WCAG 2.2 AA contrast and `prefers-reduced-motion` support, so both apps feel like sibling rooms in the same quiet house. Each room has its own light: Engawa's lantern amber and *soga* brown, Tsugite's *ai* indigo and *kin* kintsugi gold, the two classic dyes of Javanese batik between them. Tsugite's mark, palette and icons are specified in [BRAND.md](BRAND.md).
 
 ---
 

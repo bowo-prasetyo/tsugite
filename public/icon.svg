@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Tsugite</title>
-  <rect width="64" height="64" rx="14" fill="#1a1b1e"/>
-  <path d="M10 24H35V31H27V40H10Z" fill="#ece6d6"/>
-  <path d="M37 24H54V40H29V33H37Z" fill="#ece6d6"/>
-  <path d="M36 24V32H28V40" fill="none" stroke="#e0b25a" stroke-width="2"/>
+  <!-- The mark (docs/BRAND.md): a pillar of three timbers joined at stepped seams,
+       the seams filled with kintsugi gold, on a kon indigo tile. -->
+  <rect width="64" height="64" rx="14" fill="#1f2d4a"/>
+  <g id="mark" transform="translate(6.4 6.4) scale(0.8)">
+  <mask id="seams"><rect width="64" height="64" fill="#fff"/><path d="M16 27H36V23H48M16 45H28V41H48" fill="none" stroke="#000" stroke-width="7"/></mask>
+  <rect x="16" y="8" width="32" height="48" rx="1.5" fill="#ece6d6" mask="url(#seams)"/>
+  <path d="M16 27H36V23H48M16 45H28V41H48" fill="none" stroke="#e0b25a" stroke-width="3.5"/>
+  </g>
 </svg>

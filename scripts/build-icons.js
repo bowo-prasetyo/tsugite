@@ -11,12 +11,17 @@ import { createRequire } from 'node:module'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { chromium } = createRequire(import.meta.url)('playwright')
 const svg = readFileSync(join(root, 'public/icon.svg'), 'utf8')
-// The maskable icon fills the whole square; its mark sits inside the 80% safe zone.
-const maskable = svg.replace('rx="14"', 'rx="0"').replace(/<path/g, '<path transform="translate(6.4 6.4) scale(0.8)"')
+// Full-bleed variants: the platform applies its own mask, so the tile loses its
+// corners and the mark shrinks to stay inside the safe zone (80% for maskable).
+const fullBleed = (scale) =>
+  svg
+    .replace('rx="14"', 'rx="0"')
+    .replace('transform="translate(6.4 6.4) scale(0.8)"', `transform="translate(${32 - 32 * scale} ${32 - 32 * scale}) scale(${scale})"`)
+const maskable = fullBleed(0.62)
 
 const targets = [
   ['icon-32.png', 32, svg],
-  ['apple-touch-icon.png', 180, svg.replace('rx="14"', 'rx="0"')],
+  ['apple-touch-icon.png', 180, fullBleed(0.72)],
   ['icon-192.png', 192, svg],
   ['icon-512.png', 512, svg],
   ['icon-maskable-512.png', 512, maskable],
