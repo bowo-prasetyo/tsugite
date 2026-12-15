@@ -1,4 +1,5 @@
 <script setup>
+import SeamQuestions from '../components/SeamQuestions.vue'
 // The verse composer (PHASE2.md §3.1): stanzas, links, and a panel to pull from.
 import { computed, nextTick, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -155,6 +156,7 @@ async function save() {
               <input v-model="notes[pair(i)]" type="text" maxlength="500" />
               <span class="small muted">{{ t('verse.linkHint') }}</span>
             </label>
+            <SeamQuestions v-if="i < stanzas.length - 1" :from="s.text" :to="stanzas[i + 1].text" />
           </li>
         </ol>
         <p class="row">

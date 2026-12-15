@@ -265,6 +265,8 @@ Phases 1–4 each produce a complete, releasable static web application on GitHu
 
 ### 4.3b Phase 3b (optional): Local AI Weaver: *Opt-In Assistance*
 
+*Implementation notes for the first step, questions at the seams with the browser's built-in model: [PHASE3B.md](PHASE3B.md).*
+
 This phase is optional and independent: it may ship after Phase 4 or not at all, and nothing else depends on it.
 
 * **Model Manager page (`models.html`, §2.4):** shows the model's size, the host that will be contacted, WebGPU readiness, available storage, download progress and an instant delete button. Tier 2 (browser-native) needs no download and is offered when detected.

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from '../i18n/index.js'
 import { useClimate } from '../composables/useClimate.js'
 import { useTheme } from '../composables/useTheme.js'
@@ -9,6 +9,8 @@ import { isEngawaExport } from '../services/engawaBridge.js'
 import { RouterLink } from 'vue-router'
 import { BackupError, downloadFile, exportFileName, parseBackup, toBackupJson, toMarkdown } from '../services/exporter.js'
 import { clearAllTsugiteData } from '../services/clear.js'
+import { useSeamQuestions } from '../composables/useSeamQuestions.js'
+import { availability as modelAvailability, builtInModel, questionLanguage } from '../services/seamQuestions.js'
 
 const { t, locale, setLocale, LOCALES, messages } = useI18n()
 const { climate, setClimate } = useClimate()
@@ -24,6 +26,18 @@ const fileInput = ref(null)
 onMounted(async () => {
   persisted.value = await persistenceStatus()
 })
+
+// Questions at the seams (PHASE3B.md): what this browser can do, in words.
+const { enabled: questionsOn, setEnabled: setQuestions } = useSeamQuestions()
+const modelState = ref('checking')
+async function checkModel() {
+  if (!builtInModel()) modelState.value = 'none'
+  else if (!questionLanguage(locale.value)) modelState.value = 'language'
+  else modelState.value = await modelAvailability(locale.value)
+}
+onMounted(checkModel)
+watch(locale, checkModel)
+const questionsPossible = computed(() => ['available', 'downloadable', 'downloading'].includes(modelState.value))
 
 function report(kind, text) {
   dataStatus.value = { kind, text }
@@ -153,6 +167,23 @@ async function clearAll() {
       </form>
     </section>
 
+    <section aria-labelledby="assist" class="stack">
+      <h2 id="assist">{{ t('assist.settingsTitle') }}</h2>
+      <p class="small muted">{{ t('assist.settingsNote') }}</p>
+      <label class="option">
+        <input
+          type="checkbox"
+          :checked="questionsOn"
+          :disabled="!questionsPossible && !questionsOn"
+          @change="setQuestions($event.target.checked)"
+        />
+        {{ t('assist.settingsToggle') }}
+      </label>
+      <p class="small" :class="questionsPossible ? 'muted' : 'notice'" role="status">
+        {{ modelState === 'checking' ? '' : t(`assist.status.${modelState === 'downloading' ? 'downloadable' : modelState}`) }}
+      </p>
+    </section>
+
     <section aria-labelledby="appearance" class="stack">
       <h2 id="appearance">{{ t('settings.appearance') }}</h2>
       <p class="row">
@@ -176,4 +207,5 @@ async function clearAll() {
 <style scoped>
 .panel h3 { margin: 0; }
 .panel p { margin: 0; }
+.option { display: flex; align-items: center; gap: 0.5rem; }
 </style>
