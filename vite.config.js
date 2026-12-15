@@ -69,6 +69,13 @@ export default defineConfig({
         // they never collide with Engawa's on the shared origin (design §2.3).
         cacheId: 'tsugite',
         cleanupOutdatedCaches: true,
+        // A new release takes over at once. The plugin only sets these itself
+        // when it injects its own registration, which Tsugite does not (see
+        // injectRegister above); without them a new version waits until every
+        // Tsugite tab is closed. src/services/updates.js then brings open pages
+        // up to date.
+        skipWaiting: true,
+        clientsClaim: true,
         // Precache everything, fonts and prompts included, so Tsugite works fully offline.
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
         // Only for link previews on other sites; not needed offline.

@@ -24,6 +24,8 @@ export default {
     delete: 'Delete',
     loading: 'Opening the notebook…',
     storageError: 'This browser is not letting Tsugite store anything. Private browsing or strict privacy settings can cause this.',
+    updateReady: 'A new version of Tsugite is ready. Save what you are writing, then reload.',
+    reload: 'Reload',
   },
   workbench: {
     fromEngawa: 'Bring in reflections from Engawa',
