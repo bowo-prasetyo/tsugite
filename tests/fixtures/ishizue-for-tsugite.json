@@ -1,0 +1,22 @@
+{
+  "app": "ishizue",
+  "kind": "tsugite-fragments",
+  "schemaVersion": 1,
+  "exportedAt": 1797206400000,
+  "fragments": [
+    {
+      "kind": "line",
+      "text": "The train is crowded and fast, but my breath does not have to rush with it.",
+      "locale": "en",
+      "createdAt": 1797120000000,
+      "source": { "type": "ishizue", "stoneId": "6f1c2a7e-3b4d-4e8f-9a01-2b3c4d5e6f70" }
+    },
+    {
+      "kind": "line",
+      "text": "足の裏が床に触れている。",
+      "locale": "ja",
+      "createdAt": 1797123600000,
+      "source": { "type": "ishizue", "stoneId": "0a9b8c7d-6e5f-4a3b-8c2d-1e0f9a8b7c6d" }
+    }
+  ]
+}

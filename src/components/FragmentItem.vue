@@ -16,6 +16,7 @@ const excerpt = (text) => (text.length > 220 ? `${text.slice(0, 220).trimEnd()}â
       <span v-if="fragment.season" class="tag">{{ t(phaseKey(fragment.season.climate, fragment.season.phase)) }}</span>
       <span v-if="fragment.sensoryTag" class="tag">{{ t(`senses.${fragment.sensoryTag}`) }}</span>
       <span v-if="fragment.kind === 'engawa'" class="tag">{{ t('notebook.fromEngawaTag') }}</span>
+      <span v-if="fragment.kind === 'ishizue'" class="tag">{{ t('notebook.fromIshizueTag') }}</span>
       <span v-if="setAside" class="tag">{{ t('notebook.setAsideTag') }}</span>
     </span>
     <span class="prose text">{{ excerpt(fragment.text) }}</span>

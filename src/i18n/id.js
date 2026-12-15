@@ -43,6 +43,7 @@ export default {
   scrap: {
     text: 'Teks',
     fromEngawa: 'Dibawa dari jurnal Engawa. Mengubahnya di sini tidak mengubah Engawa.',
+    fromIshizue: 'Batu yang dibawa dari Ishizue. Mengubahnya di sini tidak mengubah Ishizue.',
     hint: 'Sekitar dua menit. Kolom mana pun boleh dibiarkan kosong. Tidak ada yang keluar dari perangkat ini.',
     happened: 'Apa yang terjadi?',
     ordinaryDetail: 'Detail sederhana apa yang menarik perhatianmu?',
@@ -94,6 +95,7 @@ export default {
   },
   notebook: {
     fromEngawaTag: 'Dari Engawa',
+    fromIshizueTag: 'Dari Ishizue',
     title: 'Buku catatan',
     intro: 'Kisah-kisahmu, dan setiap serpihan yang telah kamu simpan.',
     vignettes: 'Kisah',
@@ -287,6 +289,11 @@ export default {
     engawaHint: 'Engawa adalah saudara Tsugite, tempat tenang untuk beristirahat dan menulis. Renungan dari jurnalnya bisa kamu bawa ke sini sebagai serpihan.',
     engawaLink: 'Bawa renungan dari Engawa',
     importIsEngawa: 'Ini adalah ekspor jurnal Engawa. Pilih berkas ini di halaman “Bawa dari Engawa”, tempat kamu bisa memilih renungan mana yang dibawa.',
+    ishizue: 'Ishizue',
+    ishizueHint: 'Ishizue adalah saudara Tsugite, jangkar saku untuk saat-saat bising. Di “Batumu” pada Ishizue, pilih batu dan simpan untuk Tsugite, lalu masukkan berkas itu di sini lewat “Impor cadangan”. Setiap batu menjadi serpihan.',
+    importIshizueDone: 'Batu dari Ishizue: {added} baru, {already} sudah ada, {invalid} dilewati.',
+    importIshizueBackup: 'Ini adalah cadangan Ishizue, yang ditujukan untuk Ishizue sendiri. Di “Batumu” pada Ishizue, gunakan “Untuk Tsugite” untuk menyimpan batu yang ingin kamu bawa ke sini.',
+    importIshizueNewer: 'Berkas ini berasal dari versi Ishizue yang lebih baru. Muat ulang Tsugite dulu untuk memperbaruinya.',
     title: 'Pengaturan',
     climate: 'Iklimmu',
     climateHint: 'Musim berbeda dari satu tempat ke tempat lain. Iklimmu menentukan musim apa yang bisa disematkan pada serpihan. Serpihan yang sudah tersimpan tetap memakai musimnya sendiri.',

@@ -16,7 +16,7 @@ const WORKS = 'works'
 
 export const PART_KEYS = ['happened', 'ordinaryDetail', 'subtleShift']
 export const SENSES = ['sight', 'sound', 'touch', 'smell', 'taste']
-export const FRAGMENT_KINDS = ['scrap', 'line', 'tile', 'engawa']
+export const FRAGMENT_KINDS = ['scrap', 'line', 'tile', 'engawa', 'ishizue']
 export const FORMS = ['vignette', 'linked-verse', 'fable', 'collage']
 export const JOINTS = ['plain', 'gold', 'indigo', 'notch']
 export const PAPERS = ['washi', 'hinoki', 'sumi']
@@ -33,7 +33,7 @@ export const MIN_FABLE_SCRAPS = 2
 export const MAX_FABLE_SCRAPS = 3
 export const COUNT_AS = ['en', 'id']
 /** Fragments shown as scraps; stanzas (line, tile) belong to their verse (PHASE2.md §4.1). */
-export const SCRAP_KINDS = ['scrap', 'engawa']
+export const SCRAP_KINDS = ['scrap', 'engawa', 'ishizue']
 const STANZA_KINDS = ['line', 'tile']
 
 export const isScrap = (f) => SCRAP_KINDS.includes(f?.kind)
@@ -94,7 +94,7 @@ function normalizeSource(raw) {
   const type = shortString(raw?.type, 40)
   if (!type) return { type: 'notebook' }
   const source = { type }
-  for (const key of ['entryId', 'tileId', 'fragmentId']) if (isId(raw[key])) source[key] = raw[key]
+  for (const key of ['entryId', 'tileId', 'fragmentId', 'stoneId']) if (isId(raw[key])) source[key] = raw[key]
   return source
 }
 
