@@ -19,6 +19,10 @@ export const SENSES = ['sight', 'sound', 'touch', 'smell', 'taste']
 export const FRAGMENT_KINDS = ['scrap', 'line', 'tile', 'engawa']
 export const FORMS = ['vignette', 'linked-verse', 'fable', 'collage']
 export const JOINTS = ['plain', 'gold', 'indigo', 'notch']
+export const PAPERS = ['washi', 'hinoki', 'sumi']
+export const LAYOUTS = ['column', 'stagger', 'scatter']
+export const SOUND_PRESETS = ['quiet', 'rain-on-paper', 'morning-sweep', 'night-train', 'workshop']
+export const DEFAULT_COLLAGE = Object.freeze({ paper: 'washi', layout: 'column', showNotes: true, sound: 'quiet' })
 export const MAX_PART = 2000
 export const MAX_TEXT = 6000
 export const MAX_TITLE = 200
@@ -153,6 +157,18 @@ function normalizeBlocks(raw) {
     }))
 }
 
+/** Collage settings (PHASE4.md §6), each falling back to its default; null when absent. */
+export function normalizeCollage(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  const pick = (list, value, fallback) => (list.includes(value) ? value : fallback)
+  return {
+    paper: pick(PAPERS, raw.paper, DEFAULT_COLLAGE.paper),
+    layout: pick(LAYOUTS, raw.layout, DEFAULT_COLLAGE.layout),
+    showNotes: raw.showNotes !== false,
+    sound: pick(SOUND_PRESETS, raw.sound, DEFAULT_COLLAGE.sound),
+  }
+}
+
 export function normalizeWork(raw) {
   if (!raw || typeof raw !== 'object') return null
   if (!isId(raw.id) || !isTime(raw.createdAt) || !FORMS.includes(raw.form)) return null
@@ -172,6 +188,8 @@ export function normalizeWork(raw) {
     content.companionVoice = shortString(raw.content?.companionVoice) ?? ''
     content.fableId = shortString(raw.content?.fableId) ?? ''
   }
+  const collage = normalizeCollage(raw.content?.collage)
+  if (collage) content.collage = collage
   return {
     schemaVersion: SCHEMA_VERSION,
     id: raw.id,
@@ -198,11 +216,18 @@ export function notesByPair(bindings) {
   return notes
 }
 
+/** Joints of existing bindings other than plain, keyed by pair (PHASE4.md §6). */
+export function jointsByPair(bindings) {
+  const joints = {}
+  for (const b of bindings) if (b.joint && b.joint !== 'plain') joints[pairKey(b.fromFragmentId, b.toFragmentId)] = b.joint
+  return joints
+}
+
 /**
- * Bindings for a work's fragments in order. A note is kept for every pair
- * that appears in `notes` (keyed "from>to").
+ * Bindings for a work's fragments in order. A note (and a joint) is kept for
+ * every pair that appears in `notes` (and `joints`), keyed "from>to".
  */
-export function buildBindings(workId, fragmentIds, notes = {}, makeId = newId) {
+export function buildBindings(workId, fragmentIds, notes = {}, makeId = newId, joints = {}) {
   const out = []
   for (let i = 0; i < fragmentIds.length - 1; i++) {
     const from = fragmentIds[i]
@@ -215,7 +240,7 @@ export function buildBindings(workId, fragmentIds, notes = {}, makeId = newId) {
       toFragmentId: to,
       order: i,
       seamNote: text(notes[pairKey(from, to)], MAX_NOTE),
-      joint: 'plain',
+      joint: JOINTS.includes(joints[pairKey(from, to)]) ? joints[pairKey(from, to)] : 'plain',
     })
   }
   return out
@@ -330,8 +355,9 @@ export async function deleteFragment(id, now = Date.now()) {
       deleted.push(work.id)
       continue
     }
-    const notes = notesByPair(allBindings.filter((b) => b.workId === work.id))
-    await replaceBindings(tx, { ...work, fragmentIds, updatedAt: now }, buildBindings(work.id, fragmentIds, notes))
+    const own = allBindings.filter((b) => b.workId === work.id)
+    const rebuilt = buildBindings(work.id, fragmentIds, notesByPair(own), newId, jointsByPair(own))
+    await replaceBindings(tx, { ...work, fragmentIds, updatedAt: now }, rebuilt)
     updated.push(work.id)
   }
   await tx.objectStore(FRAGMENTS).delete(id)
@@ -386,14 +412,15 @@ export async function saveVignette({ id = null, title, fragmentIds, seamNotes = 
     title,
     fragmentIds,
     bindingIds: [],
-    content: { blocks: [], closingLine },
+    content: { ...existing?.content, blocks: [], closingLine },
   })
   if (!work) throw new Error('A vignette needs a title and one to three scraps')
   for (const fid of work.fragmentIds) {
     if (!(await database.get(FRAGMENTS, fid))) throw new Error('A chosen scrap no longer exists')
   }
   const tx = database.transaction([BINDINGS, WORKS], 'readwrite')
-  const bindings = buildBindings(work.id, work.fragmentIds, seamNotes)
+  const joints = jointsByPair(await tx.objectStore(BINDINGS).index('workId').getAll(work.id))
+  const bindings = buildBindings(work.id, work.fragmentIds, seamNotes, newId, joints)
   await replaceBindings(tx, work, bindings)
   await tx.done
   return { ...work, bindingIds: bindings.map((b) => b.id) }
@@ -434,6 +461,30 @@ export async function saveFable(
   await replaceBindings(tx, work, bindings)
   await tx.done
   return { ...work, bindingIds: bindings.map((b) => b.id) }
+}
+
+/**
+ * Save a work's collage settings and its seams' joints (PHASE4.md §6).
+ * `joints` maps binding ids to a joint. One transaction.
+ */
+export async function saveCollage(workId, { collage, joints = {} }, now = Date.now()) {
+  const tx = (await db()).transaction([BINDINGS, WORKS], 'readwrite')
+  const works = tx.objectStore(WORKS)
+  const work = await works.get(workId)
+  if (!work) {
+    tx.abort()
+    await tx.done.catch(() => {})
+    throw new Error('Work not found')
+  }
+  const bindings = tx.objectStore(BINDINGS)
+  for (const binding of await bindings.index('workId').getAll(workId)) {
+    const joint = joints[binding.id]
+    if (JOINTS.includes(joint) && joint !== binding.joint) await bindings.put({ ...binding, joint })
+  }
+  const saved = { ...work, updatedAt: now, content: { ...work.content, collage: normalizeCollage(collage ?? {}) } }
+  await works.put(saved)
+  await tx.done
+  return saved
 }
 
 /** Where a work is read: each form has its own reader. */
@@ -532,9 +583,10 @@ export async function saveLinkedVerse({ id = null, title = '', stanzas, notes = 
     title: text(title, MAX_TITLE) || firstLine,
     fragmentIds,
     bindingIds: [],
-    content: { blocks: [], closingLine: '', countAs },
+    content: { ...existing?.content, blocks: [], closingLine: '', countAs },
   })
-  const bindings = buildBindings(work.id, fragmentIds, pairNotes)
+  const joints = jointsByPair(await tx.objectStore(BINDINGS).index('workId').getAll(work.id))
+  const bindings = buildBindings(work.id, fragmentIds, pairNotes, newId, joints)
   await replaceBindings(tx, work, bindings)
   await deleteOwnedStanzas(tx, [...owned].filter((f) => !fragmentIds.includes(f)), work.id)
   await tx.done
@@ -612,7 +664,7 @@ export async function importAll({ fragments = [], bindings = [], works = [] }) {
     const imported = bindingsByWork.get(work.id) ?? []
     const chain = isChain(work.fragmentIds, imported)
       ? [...imported].sort((a, b) => a.order - b.order)
-      : buildBindings(work.id, work.fragmentIds, notesByPair(imported))
+      : buildBindings(work.id, work.fragmentIds, notesByPair(imported), newId, jointsByPair(imported))
     await replaceBindings(tx, work, chain)
   }
   await tx.done

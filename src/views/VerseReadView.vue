@@ -40,6 +40,7 @@ async function remove() {
       </template>
       <p class="row actions">
         <RouterLink :to="`/verse/${data.work.id}/edit`" class="button">{{ t('verse.continue') }}</RouterLink>
+        <RouterLink :to="`/collage/${data.work.id}`" class="button">{{ t('collage.layOut') }}</RouterLink>
         <button type="button" class="danger" @click="remove">{{ t('common.delete') }}</button>
       </p>
     </article>
