@@ -3,11 +3,12 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
+import { siblingUrl } from '../services/siblings.js'
 import { EngawaFileError, fragmentIdFor, parseEngawaExport, readEngawaJournal, reflectionToFragment } from '../services/engawaBridge.js'
 import { addFragmentsIfAbsent, listFragments, requestPersistence } from '../services/storage.js'
 
-const ENGAWA_URL = 'https://bowo-prasetyo.github.io/engawa/'
-const { t, formatDate } = useI18n()
+const { t, formatDate, locale } = useI18n()
+const engawaUrl = computed(() => siblingUrl('engawa', locale.value))
 
 const result = ref(null) // { status, reflections, sealed, source }
 const present = ref(new Set()) // fragment ids already in Tsugite
@@ -102,7 +103,7 @@ async function bring() {
 
     <section v-if="result" aria-labelledby="found" class="stack">
       <template v-if="result.status === 'none'">
-        <p id="found">{{ t('engawa.none') }} <a :href="ENGAWA_URL" rel="noopener">{{ t('engawa.visit') }}</a></p>
+        <p id="found">{{ t('engawa.none') }} <a :href="engawaUrl" rel="noopener">{{ t('engawa.visit') }}</a></p>
       </template>
       <template v-else>
         <h2 id="found">{{ t('engawa.found', { count: result.reflections.length }) }}</h2>
