@@ -43,6 +43,7 @@ async function remove() {
         <h1>{{ t('scrap.editTitle') }}</h1>
         <p class="muted small">{{ t('scrap.created', { date: formatDate(data.fragment.createdAt) }) }}</p>
         <p v-if="data.fragment.kind === 'engawa'" class="small muted">{{ t('scrap.fromEngawa') }}</p>
+        <p v-if="data.fragment.kind === 'ishizue'" class="small muted">{{ t('scrap.fromIshizue') }}</p>
         <p v-if="data.fragment.archived" class="small notice">{{ t('scrap.setAsideNote') }}</p>
       </header>
 

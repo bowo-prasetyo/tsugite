@@ -4,8 +4,9 @@ import { useI18n } from '../i18n/index.js'
 import { useClimate } from '../composables/useClimate.js'
 import { useTheme } from '../composables/useTheme.js'
 import { CLIMATE_IDS, suggestClimate } from '../services/seasons.js'
-import { importAll, persistenceStatus, readAll, requestPersistence } from '../services/storage.js'
+import { addFragmentsIfAbsent, importAll, persistenceStatus, readAll, requestPersistence } from '../services/storage.js'
 import { isEngawaExport } from '../services/engawaBridge.js'
+import { IshizueFileError, isIshizueFile, parseIshizueFile } from '../services/ishizueBridge.js'
 import { RouterLink } from 'vue-router'
 import { BackupError, downloadFile, exportFileName, parseBackup, toBackupJson, toMarkdown } from '../services/exporter.js'
 import { clearAllTsugiteData } from '../services/clear.js'
@@ -66,12 +67,34 @@ async function importFile(event) {
   if (!file) return
   const text = await file.text()
   if (looksLikeEngawa(text)) return report('engawa', t('settings.importIsEngawa'))
+  if (looksLikeIshizue(text)) return importIshizue(text)
   try {
     const counts = await importAll(parseBackup(text))
     report('notice', t('settings.importDone', counts))
   } catch (e) {
     const key = { 'not-tsugite': 'importNotTsugite', newer: 'importNewer', unreadable: 'importUnreadable' }[e instanceof BackupError ? e.code : '']
     report('error', key ? t(`settings.${key}`) : t('common.storageError'))
+  }
+}
+
+// Stones Ishizue saved for Tsugite (ISHIZUE_BRIDGE.md): the visitor chose
+// them in Ishizue, so all of them come in, each only once.
+async function importIshizue(text) {
+  try {
+    const { fragments, invalid } = parseIshizueFile(text)
+    const counts = await addFragmentsIfAbsent(fragments)
+    report('notice', t('settings.importIshizueDone', { ...counts, invalid: counts.invalid + invalid }))
+  } catch (e) {
+    const key = { backup: 'importIshizueBackup', newer: 'importIshizueNewer', 'not-ishizue': 'importUnreadable' }[e instanceof IshizueFileError ? e.code : '']
+    report('error', key ? t(`settings.${key}`) : t('common.storageError'))
+  }
+}
+
+function looksLikeIshizue(text) {
+  try {
+    return isIshizueFile(JSON.parse(text))
+  } catch {
+    return false
   }
 }
 
@@ -139,6 +162,11 @@ async function clearAll() {
         <h3>{{ t('settings.engawa') }}</h3>
         <p class="small">{{ t('settings.engawaHint') }}</p>
         <p><RouterLink to="/engawa">{{ t('settings.engawaLink') }}</RouterLink></p>
+      </div>
+
+      <div class="panel stack">
+        <h3>{{ t('settings.ishizue') }}</h3>
+        <p class="small">{{ t('settings.ishizueHint') }}</p>
       </div>
 
       <div class="panel stack">

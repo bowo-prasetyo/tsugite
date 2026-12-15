@@ -43,6 +43,7 @@ export default {
   scrap: {
     text: 'Text',
     fromEngawa: 'Brought in from Engawa’s journal. Editing it here does not change Engawa.',
+    fromIshizue: 'A stone brought in from Ishizue. Editing it here does not change Ishizue.',
     hint: 'About two minutes. Any field can stay empty. Nothing leaves this device.',
     happened: 'What happened?',
     ordinaryDetail: 'What ordinary detail stood out?',
@@ -94,6 +95,7 @@ export default {
   },
   notebook: {
     fromEngawaTag: 'From Engawa',
+    fromIshizueTag: 'From Ishizue',
     title: 'Notebook',
     intro: 'Your vignettes, and every scrap you have kept.',
     vignettes: 'Vignettes',
@@ -144,6 +146,11 @@ export default {
     engawaHint: 'Engawa is Tsugite’s sibling, a quiet place to rest and write. You can bring reflections from its journal in as scraps.',
     engawaLink: 'Bring in reflections from Engawa',
     importIsEngawa: 'This is an Engawa journal export. Choose it on the “Bring in from Engawa” page instead, where you can pick which reflections to bring in.',
+    ishizue: 'Ishizue',
+    ishizueHint: 'Ishizue is Tsugite’s sibling, a pocket anchor for loud moments. In Ishizue’s “Your stones”, choose stones and save them for Tsugite, then bring that file in here with “Import a backup”. Each stone becomes a scrap.',
+    importIshizueDone: 'Stones from Ishizue: {added} new, {already} already here, {invalid} skipped.',
+    importIshizueBackup: 'This is an Ishizue backup, which is for Ishizue itself. In Ishizue’s “Your stones”, use “For Tsugite” to save the stones you want to bring here.',
+    importIshizueNewer: 'This file comes from a newer version of Ishizue. Please reload Tsugite to update it first.',
     title: 'Settings',
     climate: 'Your climate',
     climateHint: 'Seasons differ from place to place. Your climate sets which seasons a scrap can carry. Scraps you have kept keep their own season.',
