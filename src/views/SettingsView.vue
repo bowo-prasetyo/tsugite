@@ -8,6 +8,7 @@ import { addFragmentsIfAbsent, importAll, persistenceStatus, readAll, requestPer
 import { isEngawaExport } from '../services/engawaBridge.js'
 import { IshizueFileError, isIshizueFile, parseIshizueFile } from '../services/ishizueBridge.js'
 import { RouterLink } from 'vue-router'
+import { siblingUrl } from '../services/siblings.js'
 import { BackupError, downloadFile, exportFileName, parseBackup, toBackupJson, toMarkdown } from '../services/exporter.js'
 import { clearAllTsugiteData } from '../services/clear.js'
 import { useSeamQuestions } from '../composables/useSeamQuestions.js'
@@ -167,6 +168,7 @@ async function clearAll() {
       <div class="panel stack">
         <h3>{{ t('settings.ishizue') }}</h3>
         <p class="small">{{ t('settings.ishizueHint') }}</p>
+        <p><a :href="siblingUrl('ishizue', locale)">{{ t('settings.ishizueLink') }}</a></p>
       </div>
 
       <div class="panel stack">

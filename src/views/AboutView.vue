@@ -1,7 +1,9 @@
 <script setup>
 import { useI18n } from '../i18n/index.js'
 import TsugiteMark from '../components/TsugiteMark.vue'
-const { t } = useI18n()
+import { siblingUrl } from '../services/siblings.js'
+const { t, locale } = useI18n()
+const SIBLINGS = ['engawa', 'ishizue']
 </script>
 
 <template>
@@ -15,6 +17,13 @@ const { t } = useI18n()
     <p>{{ t('about.privacy1') }}</p>
     <p>{{ t('about.privacy2') }}</p>
     <h2>{{ t('about.siblingTitle') }}</h2>
+    <p>{{ t('about.siblingIntro') }}</p>
+    <ul class="siblings">
+      <li v-for="app in SIBLINGS" :key="app">
+        <a :href="siblingUrl(app, locale)">{{ t(`about.siblings.${app}.name`) }}</a>
+        <span>{{ t(`about.siblings.${app}.text`) }}</span>
+      </li>
+    </ul>
     <p>{{ t('about.sibling') }}</p>
     <h2>{{ t('about.companionsTitle') }}</h2>
     <p>{{ t('about.companions') }}</p>
@@ -28,4 +37,7 @@ const { t } = useI18n()
 <style scoped>
 .mark { color: var(--text); margin-bottom: 1rem; }
 h2 { margin-top: 2rem; }
+.siblings { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.siblings a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-serif); font-weight: 600; }
+.siblings span { display: block; }
 </style>
