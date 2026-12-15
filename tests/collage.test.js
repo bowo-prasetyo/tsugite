@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { WIDTH, keepsakeHtml, layoutCollage, paint, piecesOf, seamPoints, seeded, slug, toSvg, wrapText } from '../src/services/collage.js'
+import { FORMATS, NARROW_BELOW, WIDTH, keepsakeHtml, layoutCollage, paint, piecesOf, seamPoints, seeded, slug, toSvg, wrapText } from '../src/services/collage.js'
 
 // A fake measure: Japanese characters are a full em, everything else half.
 const measure = (text, size) => [...text].reduce((w, c) => w + (/[　-鿿]/.test(c) ? size : size / 2), 0)
@@ -32,24 +32,36 @@ describe('wrapText', () => {
     expect(lines.every((l) => !/^[、。]/.test(l))).toBe(true)
     expect(lines[0]).toBe('雨上がりの路地に、') // the comma stays with its line
   })
+  it('carries a character down rather than start a line with a small kana or ー', () => {
+    // Eight characters of room: っ would start line two, so 残 goes with it.
+    const lines = wrapText('鉄のにおいが残っていた', 7 * 10, 10, measure)
+    expect(lines.join('')).toBe('鉄のにおいが残っていた')
+    expect(lines.every((l) => !/^[っー]/.test(l))).toBe(true)
+    expect(lines.every((l) => measure(l, 10) <= 70)).toBe(true)
+    expect(lines[1].startsWith('残っ')).toBe(true)
+    expect(wrapText('コーヒーとケーキ', 30, 10, measure).every((l) => !l.startsWith('ー'))).toBe(true)
+  })
   it('keeps a stanza’s own line breaks', () => {
     expect(wrapText('first snow\nno one', 1000, 10, measure)).toEqual(['first snow', 'no one'])
   })
 })
 
 describe('layoutCollage', () => {
+  for (const format of ['wide', 'narrow'])
   for (const layout of ['column', 'stagger', 'scatter']) {
-    it(`${layout}: pieces stay on the paper, in order, without overlapping`, () => {
-      const g = layoutCollage({ ...base, settings: { layout } })
+    it(`${format} ${layout}: pieces stay on the paper, in order, without overlapping`, () => {
+      const g = layoutCollage({ ...base, format, settings: { layout } })
+      const m = FORMATS[format]
+      expect(g.width).toBe(m.width)
       expect(g.pieces.map((p) => p.id)).toEqual(['a', 'b', 'c'])
       for (const [i, p] of g.pieces.entries()) {
         expect(p.x).toBeGreaterThanOrEqual(0)
-        expect(p.x + p.w).toBeLessThanOrEqual(WIDTH)
+        expect(p.x + p.w).toBeLessThanOrEqual(g.width)
         if (i) expect(p.y).toBeGreaterThan(g.pieces[i - 1].y + g.pieces[i - 1].h)
         for (const line of p.lines) {
           // Closing punctuation may hang past the margin rather than start a line.
-          const body = line.text.replace(/[、。，．）」』]$/, '')
-          expect(measure(body, 17)).toBeLessThanOrEqual(p.w - 44)
+          const body = line.text.replace(/[、。，．]$/, '')
+          expect(measure(body, m.textSize)).toBeLessThanOrEqual(p.w - 2 * m.piecePad)
         }
       }
       expect(g.height).toBeGreaterThan(g.pieces.at(-1).y + g.pieces.at(-1).h)
@@ -87,6 +99,43 @@ describe('layoutCollage', () => {
   it('lays out a single piece with no seams', () => {
     const g = layoutCollage({ ...base, pieces: [base.pieces[0]], seams: [] })
     expect(g.seams).toEqual([])
+  })
+})
+
+describe('the narrow format', () => {
+  it('is the wide collage when no format is asked for', () => {
+    expect(layoutCollage({ ...base })).toEqual(layoutCollage({ ...base, format: 'wide' }))
+    expect(WIDTH).toBe(720)
+    expect(layoutCollage({ ...base, format: 'unknown' }).width).toBe(720)
+  })
+  it('keeps text readable on a phone, where the wide collage would not', () => {
+    const phone = 340 // room for the collage on a 390 px phone
+    const shown = (format) => (FORMATS[format].textSize * Math.min(phone, FORMATS[format].width * 1.15)) / FORMATS[format].width
+    expect(shown('wide')).toBeLessThan(9)
+    expect(shown('narrow')).toBeGreaterThanOrEqual(15)
+    expect(NARROW_BELOW).toBeGreaterThan(FORMATS.narrow.width)
+  })
+  it('lays the same pieces, seams and notes out, only narrower and taller', () => {
+    const wide = layoutCollage({ ...base, settings: { layout: 'stagger' } })
+    const narrow = layoutCollage({ ...base, format: 'narrow', settings: { layout: 'stagger' } })
+    expect(narrow.format).toBe('narrow')
+    expect(narrow.pieces.map((p) => p.id)).toEqual(wide.pieces.map((p) => p.id))
+    expect(narrow.seams.map((s) => s.joint)).toEqual(wide.seams.map((s) => s.joint))
+    expect(narrow.seams[0].note.lines.join(' ')).toBe('Both tidied something no one asked them to.')
+    expect(narrow.height / narrow.width).toBeGreaterThan(wide.height / wide.width)
+    for (const stroke of narrow.texture) for (const [x] of stroke.points) expect(x).toBeLessThanOrEqual(narrow.width + 40)
+  })
+  it('draws with its own sizes, in the SVG and on the canvas', () => {
+    const g = layoutCollage({ ...base, format: 'narrow' })
+    expect(toSvg(g)).toContain('viewBox="0 0 360 ')
+    expect(toSvg(g)).toContain(`font-size="${FORMATS.narrow.textSize}"`)
+    const fonts = []
+    const ctx = new Proxy({}, {
+      get: (target, name) => (name in target ? target[name] : () => {}),
+      set: (target, name, value) => { if (name === 'font') fonts.push(value); target[name] = value; return true },
+    })
+    paint(ctx, g, 2)
+    expect(fonts).toContain(`${FORMATS.narrow.textSize}px ${"'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif"}`)
   })
 })
 
@@ -143,6 +192,30 @@ describe('paint', () => {
     expect(texts).toContain('Golden crescent')
     expect(texts).toContain('first snow')
     expect(ctx.font).toMatch(/Shippori Mincho/)
+  })
+})
+
+describe('a keepsake with both formats', () => {
+  const html = keepsakeHtml(layoutCollage({ ...base }), {
+    title: 'Golden crescent',
+    words: ['Leaves swept'],
+    madeWith: 'Made with Tsugite',
+    fontDataUrl: 'data:font/woff2;base64,AAAA',
+    narrow: layoutCollage({ ...base, format: 'narrow' }),
+  })
+  it('carries both and lets the screen choose, without a script', () => {
+    expect(html.match(/<svg /g)).toHaveLength(2)
+    expect(html).toContain('class="wide"')
+    expect(html).toContain('class="narrow"')
+    expect(html).toContain(`@media (max-width:${NARROW_BELOW - 1}px){svg.wide{display:none}svg.narrow{display:block}}`)
+    expect(html).not.toMatch(/<script/i)
+  })
+  it('gives each image its own accessible name, and embeds the font once', () => {
+    expect(html).toContain('aria-labelledby="wide-title wide-desc"')
+    expect(html).toContain('aria-labelledby="narrow-title narrow-desc"')
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(html.split('data:font/woff2;base64,AAAA')).toHaveLength(2)
   })
 })
 
