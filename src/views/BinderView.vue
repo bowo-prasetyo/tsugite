@@ -1,4 +1,5 @@
 <script setup>
+import SeamQuestions from '../components/SeamQuestions.vue'
 // The vignette binder (PHASE1.md §2.2): choose, arrange, name.
 import { computed, reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -125,6 +126,7 @@ async function save() {
               <input v-model="notes[pair(i)]" type="text" maxlength="500" />
               <span class="small muted">{{ t('binder.seamHint') }}</span>
             </label>
+            <SeamQuestions v-if="i < chosen.length - 1" :from="byId.get(fid)?.text ?? ''" :to="byId.get(chosen[i + 1])?.text ?? ''" />
           </li>
         </ol>
       </section>
