@@ -145,3 +145,14 @@ Each texture is rendered once into a looping buffer from a seeded generator. The
 * **Arrangements, not free dragging.** Three deterministic arrangements are easy to use with a keyboard and a screen reader, look the same in every export, and keep the work about the seams rather than about pixel placement.
 * **Joints are carried over by pair**, like seam notes, so editing a work never quietly undoes its gold.
 * **The keepsake is static.** It carries no sound and no script, so it opens safely anywhere and keeps for years.
+
+## 10. Collage on Phones
+
+The collage was laid out 720 units wide and scaled down to fit. On a phone, where it has about 340 CSS pixels, that drew 17-unit text at about 8 px: legible only after opening "The words in this collage".
+
+* **Two formats, one collage.** `layoutCollage` takes `format: 'wide' | 'narrow'`. Every size lives in `FORMATS`: `wide` keeps the original 720-unit layout exactly, and `narrow` is 360 units wide with tighter margins and slightly smaller type (16-unit text, 21-unit title). The narrow format is drawn close to its real size on a phone, so its text shows at about 15 px. Both formats keep the same pieces, order, seams, joints and notes; stagger and scatter use more of the narrower width, and scatter tilts less.
+* **The studio chooses by the room it has.** A `ResizeObserver` watches the collage area. Below `NARROW_BELOW` (600 CSS pixels) it shows the narrow format, and the narrow image is capped at about 26rem, so it is never blown up on a mid-sized screen. Nothing about the format is saved: the same work shows wide on a laptop and narrow on a phone.
+* **The PNG takes the shape on screen**: 720 by however tall on a phone (the narrow format at 2×), 1440 wide on a larger screen. A phone-shaped image is what people send from a phone.
+* **The keepsake fits wherever it is opened.** It carries both formats as two SVGs, each with its own accessible name, and a CSS media query shows the narrow one on screens narrower than 600 px. There is still no script. The font is now embedded once, in the page's style, rather than again inside the SVG, so despite the second image the file is about half its old size (about 180 KiB instead of 340 KiB for a three-scrap vignette).
+* **Kinsoku, done properly.** Narrow lines exposed a flaw in wrapping: any character that may not start a line was allowed to hang past the margin. Now only `、。，．` (and Latin `,` `.`) hang; small kana, `ー` and closing brackets take the character before them down to the next line (*oidashi*). Latin words are never split.
+* **Tests:** every arrangement in both formats stays on the paper, in order and within its margins; the narrow format keeps phone text at 15 px or more where the wide one falls under 9; both renderers use the format's sizes; the two-format keepsake has unique ids, embeds its font once and has no script; and the new kinsoku rule.

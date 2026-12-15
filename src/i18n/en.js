@@ -204,7 +204,7 @@ export default {
     exportTitle: 'Take it with you',
     png: 'Download PNG',
     html: 'Download keepsake (HTML)',
-    exportNote: 'The keepsake is a single file with the image and the words. It opens offline in any browser.',
+    exportNote: 'The PNG takes the shape you see here: tall and narrow on a phone, wider on a larger screen. The keepsake is a single file with the image and the words; it opens offline in any browser and fits the screen it is opened on.',
     exportError: 'The export could not be made.',
     words: 'The words in this collage',
     seamWords: 'Seam: {note}',

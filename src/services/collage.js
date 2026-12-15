@@ -2,16 +2,26 @@
 // into geometry, and two renderers that draw the same geometry as an SVG
 // string (screen and keepsake) or onto a 2D canvas (PNG).
 
-export const WIDTH = 720
-const PAD = 48
-const TITLE_SIZE = 26
-const TITLE_LEAD = 36
-const TEXT_SIZE = 17
-const TEXT_LEAD = 30
-const NOTE_SIZE = 13.5
-const NOTE_LEAD = 20
-const PIECE_PAD = 22
-const SEAM_GAP = 34
+/**
+ * Two formats (PHASE4.md §10). `wide` is the collage as designed; `narrow`
+ * is the same collage for a phone, half as wide with tighter margins, so it
+ * is drawn close to its real size and its text stays readable.
+ */
+export const FORMATS = {
+  wide: {
+    width: 720, pad: 48, titleSize: 26, titleLead: 36, dateSize: 13, dateGap: 40, textSize: 17, textLead: 30,
+    noteSize: 13.5, noteLead: 20, piecePad: 22, seamGap: 34, seamInset: 18, seamMin: 80, notchHalf: 18,
+    stagger: 0.64, scatter: 0.82, tilt: 1.5, footerSize: 12, closingGap: 28, footerGap: 44,
+  },
+  narrow: {
+    width: 360, pad: 20, titleSize: 21, titleLead: 29, dateSize: 12, dateGap: 34, textSize: 16, textLead: 27,
+    noteSize: 12.5, noteLead: 18, piecePad: 14, seamGap: 30, seamInset: 12, seamMin: 60, notchHalf: 14,
+    stagger: 0.84, scatter: 0.9, tilt: 1, footerSize: 11, closingGap: 22, footerGap: 34,
+  },
+}
+export const WIDTH = FORMATS.wide.width
+/** Below this many CSS pixels of room, a screen shows the narrow format. */
+export const NARROW_BELOW = 600
 export const FONT = "'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif"
 
 export const PALETTES = {
@@ -55,9 +65,14 @@ function tokens(line) {
   return out
 }
 
+// Only these may hang past the margin (burasage); other characters that
+// cannot start a line take the character before them down instead (oidashi).
+const HANG = /^[、。，．,.]/
+
 /**
  * Wrap text to a width: Latin text between words, Japanese between
- * characters but never before closing punctuation. Line breaks are kept.
+ * characters following kinsoku: a line never starts with closing
+ * punctuation, a small kana or a long-vowel mark. Line breaks are kept.
  */
 export function wrapText(text, maxWidth, size, measure) {
   const lines = []
@@ -65,10 +80,22 @@ export function wrapText(text, maxWidth, size, measure) {
     let line = ''
     for (const token of tokens(paragraph)) {
       const next = line + token
-      if (line && measure(next.trimEnd(), size) > maxWidth && !NO_START.test(token)) {
-        lines.push(line.trimEnd())
-        line = token.trimStart()
-      } else line = next
+      if (!line || measure(next.trimEnd(), size) <= maxWidth || HANG.test(token)) {
+        line = next
+        continue
+      }
+      if (NO_START.test(token)) {
+        const chars = [...line]
+        const last = chars.pop()
+        // Carry a Japanese character down with it; never split a Latin word.
+        if (chars.length && CJK.test(last)) {
+          lines.push(chars.join('').trimEnd())
+          line = last + token
+        } else line = next
+        continue
+      }
+      lines.push(line.trimEnd())
+      line = token.trimStart()
     }
     lines.push(line.trimEnd())
   }
@@ -76,24 +103,24 @@ export function wrapText(text, maxWidth, size, measure) {
 }
 
 /** Piece widths and x positions for each arrangement. */
-function placements(count, layout, random) {
-  const full = WIDTH - 2 * PAD
+function placements(count, layout, random, m) {
+  const full = m.width - 2 * m.pad
   return Array.from({ length: count }, (_, i) => {
     if (layout === 'stagger') {
-      const w = Math.round(full * 0.64)
-      return { x: i % 2 === 0 ? PAD : WIDTH - PAD - w, w, rotate: 0 }
+      const w = Math.round(full * m.stagger)
+      return { x: i % 2 === 0 ? m.pad : m.width - m.pad - w, w, rotate: 0 }
     }
     if (layout === 'scatter') {
-      const w = Math.round(full * 0.82)
+      const w = Math.round(full * m.scatter)
       const room = full - w
-      return { x: PAD + Math.round(room * (0.15 + random() * 0.7)), w, rotate: Math.round((random() * 3 - 1.5) * 10) / 10 }
+      return { x: m.pad + Math.round(room * (0.15 + random() * 0.7)), w, rotate: Math.round((random() * 2 - 1) * m.tilt * 10) / 10 }
     }
-    return { x: PAD, w: full, rotate: 0 }
+    return { x: m.pad, w: full, rotate: 0 }
   })
 }
 
 /** A seam's points across the shared width, shaped by its joint. */
-export function seamPoints(joint, x1, x2, y, random) {
+export function seamPoints(joint, x1, x2, y, random, half = 18) {
   if (joint === 'gold') {
     const points = [[x1, y]]
     const steps = Math.max(2, Math.round((x2 - x1) / 22))
@@ -104,27 +131,28 @@ export function seamPoints(joint, x1, x2, y, random) {
   if (joint === 'notch') {
     const mid = (x1 + x2) / 2
     // A dovetail: narrow at the line, wide at the top.
-    return [[x1, y], [mid - 12, y], [mid - 18, y - 9], [mid + 18, y - 9], [mid + 12, y], [x2, y]]
+    const neck = Math.round(half * 0.67)
+    return [[x1, y], [mid - neck, y], [mid - half, y - 9], [mid + half, y - 9], [mid + neck, y], [x2, y]]
   }
   return [[x1, y], [x2, y]]
 }
 
 /** Texture strokes for a paper, from a seeded generator. */
-function texture(paper, height, random) {
+function texture(paper, width, height, random) {
   const strokes = []
   if (paper === 'hinoki') {
     for (let y = 6; y < height; y += 7 + random() * 9) {
       const points = []
       const phase = random() * Math.PI * 2
       const amp = 0.8 + random() * 2.2
-      for (let x = 0; x <= WIDTH; x += 24) points.push([x, y + Math.sin(x / (60 + random() * 6) + phase) * amp])
+      for (let x = 0; x <= width; x += 24) points.push([x, y + Math.sin(x / (60 + random() * 6) + phase) * amp])
       strokes.push({ points, width: 0.6 + random() * 0.8, alpha: 0.12 + random() * 0.12 })
     }
     return strokes
   }
-  const count = Math.round((WIDTH * height) / (paper === 'sumi' ? 9000 : 3600))
+  const count = Math.round((width * height) / (paper === 'sumi' ? 9000 : 3600))
   for (let i = 0; i < count; i++) {
-    const x = random() * WIDTH
+    const x = random() * width
     const y = random() * height
     const length = paper === 'sumi' ? 1 + random() * 3 : 8 + random() * 34
     const angle = random() * Math.PI
@@ -142,60 +170,66 @@ function texture(paper, height, random) {
 
 /**
  * Lay a work out (PHASE4.md §4). `pieces` are [{ id, text }] in order;
- * `seams` are [{ joint, note }] for each neighbouring pair.
+ * `seams` are [{ joint, note }] for each neighbouring pair; `format` is
+ * 'wide' or 'narrow' (see FORMATS).
  */
-export function layoutCollage({ key, title, date, pieces, seams = [], closingLine = '', settings = {}, footer = 'Tsugite 継手', measure }) {
+export function layoutCollage({ key, title, date, pieces, seams = [], closingLine = '', settings = {}, footer = 'Tsugite 継手', measure, format = 'wide' }) {
   const { paper = 'washi', layout = 'column', showNotes = true } = settings
+  const m = FORMATS[format] ?? FORMATS.wide
+  const WIDTH = m.width
+  const PAD = m.pad
   const random = seeded(`${key}:${layout}`)
   const full = WIDTH - 2 * PAD
   let y = PAD
-  const titleLines = wrapText(title, full, TITLE_SIZE, measure)
-  const titleBlock = { lines: titleLines, x: PAD, y: y + TITLE_SIZE, size: TITLE_SIZE }
-  y += titleLines.length * TITLE_LEAD
+  const titleLines = wrapText(title, full, m.titleSize, measure)
+  const titleBlock = { lines: titleLines, x: PAD, y: y + m.titleSize, size: m.titleSize }
+  y += titleLines.length * m.titleLead
   const dateLine = { text: date, x: PAD, y: y + 12 }
-  y += 40
+  y += m.dateGap
 
-  const spots = placements(pieces.length, layout, random)
+  const spots = placements(pieces.length, layout, random, m)
   const placed = []
   const joins = []
   pieces.forEach((piece, i) => {
     const { x, w, rotate } = spots[i]
-    const lines = wrapText(piece.text, w - 2 * PIECE_PAD, TEXT_SIZE, measure).map((text, j) => ({
+    const lines = wrapText(piece.text, w - 2 * m.piecePad, m.textSize, measure).map((text, j) => ({
       text,
-      x: x + PIECE_PAD,
-      y: y + PIECE_PAD + TEXT_SIZE + j * TEXT_LEAD,
+      x: x + m.piecePad,
+      y: y + m.piecePad + m.textSize + j * m.textLead,
     }))
-    const h = PIECE_PAD * 2 + Math.max(1, lines.length) * TEXT_LEAD - (TEXT_LEAD - TEXT_SIZE) + 6
+    const h = m.piecePad * 2 + Math.max(1, lines.length) * m.textLead - (m.textLead - m.textSize) + 6
     placed.push({ id: piece.id, x, y, w, h, rotate, lines })
     y += h
     if (i < pieces.length - 1) {
       const seam = seams[i] ?? { joint: 'plain', note: '' }
       const next = spots[i + 1]
-      let x1 = Math.max(x, next.x) + 18
-      let x2 = Math.min(x + w, next.x + next.w) - 18
-      if (x2 - x1 < 80) [x1, x2] = [(x1 + x2) / 2 - 40, (x1 + x2) / 2 + 40]
-      const seamY = y + SEAM_GAP / 2
-      const noteLines = showNotes && seam.note ? wrapText(seam.note, full - 40, NOTE_SIZE, measure) : []
+      let x1 = Math.max(x, next.x) + m.seamInset
+      let x2 = Math.min(x + w, next.x + next.w) - m.seamInset
+      if (x2 - x1 < m.seamMin) [x1, x2] = [(x1 + x2) / 2 - m.seamMin / 2, (x1 + x2) / 2 + m.seamMin / 2]
+      const seamY = y + m.seamGap / 2
+      const noteLines = showNotes && seam.note ? wrapText(seam.note, full - 40, m.noteSize, measure) : []
       joins.push({
         joint: seam.joint ?? 'plain',
-        points: seamPoints(seam.joint, x1, x2, seamY, random),
-        note: noteLines.length ? { lines: noteLines, x: WIDTH / 2, y: seamY + 22 } : null,
+        points: seamPoints(seam.joint, x1, x2, seamY, random, m.notchHalf),
+        note: noteLines.length ? { lines: noteLines, x: WIDTH / 2, y: seamY + m.noteLead + 2 } : null,
       })
-      y += SEAM_GAP + noteLines.length * NOTE_LEAD + (noteLines.length ? 8 : 0)
+      y += m.seamGap + noteLines.length * m.noteLead + (noteLines.length ? 8 : 0)
     }
   })
 
   let closing = null
   if (closingLine) {
-    y += 28
-    const lines = wrapText(closingLine, full - 24, TEXT_SIZE, measure)
-    closing = { lines, x: PAD + 18, y: y + TEXT_SIZE }
-    y += lines.length * TEXT_LEAD
+    y += m.closingGap
+    const lines = wrapText(closingLine, full - 24, m.textSize, measure)
+    closing = { lines, x: PAD + 18, y: y + m.textSize }
+    y += lines.length * m.textLead
   }
-  y += 44
+  y += m.footerGap
   const footerLine = { text: footer, x: WIDTH - PAD, y }
-  const height = Math.ceil(y + PAD - 12)
+  const height = Math.ceil(y + Math.max(PAD - 12, 20))
   return {
+    format: FORMATS[format] ? format : 'wide',
+    metrics: m,
     width: WIDTH,
     height,
     paper,
@@ -205,7 +239,7 @@ export function layoutCollage({ key, title, date, pieces, seams = [], closingLin
     seams: joins,
     closing,
     footer: footerLine,
-    texture: texture(paper, height, seeded(`${key}:${paper}`)),
+    texture: texture(paper, WIDTH, height, seeded(`${key}:${paper}`)),
   }
 }
 
@@ -248,12 +282,14 @@ const textLines = (lines, x, y0, lead, attrs) =>
  * `label` is the image's accessible name; `description` its description;
  * `animate` adds the class that lets seams draw themselves in on screen.
  */
-export function toSvg(g, { label = '', description = '', fontFace = '', animate = false } = {}) {
+export function toSvg(g, { label = '', description = '', fontFace = '', animate = false, idPrefix = 'collage', className = '' } = {}) {
   const c = PALETTES[g.paper] ?? PALETTES.washi
+  const m = g.metrics ?? FORMATS.wide
+  const classes = [className, animate ? 'animate' : ''].filter(Boolean).join(' ')
   const out = []
   out.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" role="img" aria-labelledby="collage-title collage-desc"${animate ? ' class="animate"' : ''}>`,
-    `<title id="collage-title">${escapeXml(label)}</title><desc id="collage-desc">${escapeXml(description)}</desc>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.width} ${g.height}" width="${g.width}" height="${g.height}" role="img" aria-labelledby="${idPrefix}-title ${idPrefix}-desc"${classes ? ` class="${classes}"` : ''}>`,
+    `<title id="${idPrefix}-title">${escapeXml(label)}</title><desc id="${idPrefix}-desc">${escapeXml(description)}</desc>`,
   )
   if (fontFace) out.push(`<style>${fontFace}</style>`)
   out.push(`<rect width="${g.width}" height="${g.height}" fill="${c.bg}"/>`)
@@ -264,29 +300,29 @@ export function toSvg(g, { label = '', description = '', fontFace = '', animate 
   }
   out.push('</g>')
   out.push(`<g font-family="${escapeXml(FONT)}" fill="${c.text}">`)
-  out.push(textLines(g.title.lines, g.title.x, g.title.y, TITLE_LEAD, `font-size="${TITLE_SIZE}"`))
-  out.push(`<text x="${g.date.x}" y="${round(g.date.y)}" font-size="13" fill="${c.muted}">${escapeXml(g.date.text)}</text>`)
+  out.push(textLines(g.title.lines, g.title.x, g.title.y, m.titleLead, `font-size="${m.titleSize}"`))
+  out.push(`<text x="${g.date.x}" y="${round(g.date.y)}" font-size="${m.dateSize}" fill="${c.muted}">${escapeXml(g.date.text)}</text>`)
   for (const p of g.pieces) {
     const cx = round(p.x + p.w / 2)
     const cy = round(p.y + p.h / 2)
     out.push(`<g${p.rotate ? ` transform="rotate(${p.rotate} ${cx} ${cy})"` : ''}>`)
     out.push(`<rect x="${p.x}" y="${round(p.y)}" width="${p.w}" height="${round(p.h)}" rx="3" fill="${c.piece}" stroke="${c.edge}"/>`)
-    for (const line of p.lines) out.push(`<text x="${round(line.x)}" y="${round(line.y)}" font-size="${TEXT_SIZE}">${escapeXml(line.text)}</text>`)
+    for (const line of p.lines) out.push(`<text x="${round(line.x)}" y="${round(line.y)}" font-size="${m.textSize}">${escapeXml(line.text)}</text>`)
     out.push('</g>')
   }
   for (const seam of g.seams) {
     out.push(seamSvg(seam, c))
     if (seam.note) {
-      out.push(textLines(seam.note.lines, seam.note.x, seam.note.y, NOTE_LEAD, `font-size="${NOTE_SIZE}" font-style="italic" text-anchor="middle" fill="${c.muted}"`))
+      out.push(textLines(seam.note.lines, seam.note.x, seam.note.y, m.noteLead, `font-size="${m.noteSize}" font-style="italic" text-anchor="middle" fill="${c.muted}"`))
     }
   }
   if (g.closing) {
-    const top = g.closing.y - TEXT_SIZE - 4
-    const bottom = g.closing.y + (g.closing.lines.length - 1) * TEXT_LEAD + 8
-    out.push(`<path d="M${PAD} ${round(top)} L${PAD} ${round(bottom)}" stroke="${c.gold}" stroke-width="2"/>`)
-    out.push(textLines(g.closing.lines, g.closing.x, g.closing.y, TEXT_LEAD, `font-size="${TEXT_SIZE}" font-style="italic"`))
+    const top = g.closing.y - m.textSize - 4
+    const bottom = g.closing.y + (g.closing.lines.length - 1) * m.textLead + 8
+    out.push(`<path d="M${m.pad} ${round(top)} L${m.pad} ${round(bottom)}" stroke="${c.gold}" stroke-width="2"/>`)
+    out.push(textLines(g.closing.lines, g.closing.x, g.closing.y, m.textLead, `font-size="${m.textSize}" font-style="italic"`))
   }
-  out.push(`<text x="${g.footer.x}" y="${round(g.footer.y)}" font-size="12" text-anchor="end" fill="${c.muted}">${escapeXml(g.footer.text)}</text>`)
+  out.push(`<text x="${g.footer.x}" y="${round(g.footer.y)}" font-size="${m.footerSize}" text-anchor="end" fill="${c.muted}">${escapeXml(g.footer.text)}</text>`)
   out.push('</g></svg>')
   return out.join('')
 }
@@ -297,6 +333,7 @@ export function toSvg(g, { label = '', description = '', fontFace = '', animate 
 /** Draw the geometry on a 2D canvas context at `scale` (2 for high-DPI). */
 export function paint(ctx, g, scale = 2) {
   const c = PALETTES[g.paper] ?? PALETTES.washi
+  const m = g.metrics ?? FORMATS.wide
   ctx.save()
   ctx.scale(scale, scale)
   ctx.fillStyle = c.bg
@@ -320,8 +357,8 @@ export function paint(ctx, g, scale = 2) {
     ctx.fillStyle = color
     list.forEach((line, i) => ctx.fillText(line, x, y0 + i * lead))
   }
-  lines(g.title.lines, g.title.x, g.title.y, TITLE_LEAD, TITLE_SIZE)
-  lines([g.date.text], g.date.x, g.date.y, 0, 13, { color: c.muted })
+  lines(g.title.lines, g.title.x, g.title.y, m.titleLead, m.titleSize)
+  lines([g.date.text], g.date.x, g.date.y, 0, m.dateSize, { color: c.muted })
   for (const p of g.pieces) {
     ctx.save()
     if (p.rotate) {
@@ -336,7 +373,7 @@ export function paint(ctx, g, scale = 2) {
     ctx.rect(p.x, p.y, p.w, p.h)
     ctx.fill()
     ctx.stroke()
-    ctx.font = font(TEXT_SIZE)
+    ctx.font = font(m.textSize)
     ctx.textAlign = 'left'
     ctx.fillStyle = c.text
     for (const line of p.lines) ctx.fillText(line.text, line.x, line.y)
@@ -362,13 +399,13 @@ export function paint(ctx, g, scale = 2) {
     } else if (seam.joint === 'indigo') stroke(seam.points, c.indigo, 2.2, [9, 7])
     else if (seam.joint === 'notch') stroke(seam.points, c.notch, 2)
     else stroke(seam.points, c.plain, 1)
-    if (seam.note) lines(seam.note.lines, seam.note.x, seam.note.y, NOTE_LEAD, NOTE_SIZE, { style: 'italic', align: 'center', color: c.muted })
+    if (seam.note) lines(seam.note.lines, seam.note.x, seam.note.y, m.noteLead, m.noteSize, { style: 'italic', align: 'center', color: c.muted })
   }
   if (g.closing) {
-    stroke([[PAD, g.closing.y - TEXT_SIZE - 4], [PAD, g.closing.y + (g.closing.lines.length - 1) * TEXT_LEAD + 8]], c.gold, 2)
-    lines(g.closing.lines, g.closing.x, g.closing.y, TEXT_LEAD, TEXT_SIZE, { style: 'italic' })
+    stroke([[m.pad, g.closing.y - m.textSize - 4], [m.pad, g.closing.y + (g.closing.lines.length - 1) * m.textLead + 8]], c.gold, 2)
+    lines(g.closing.lines, g.closing.x, g.closing.y, m.textLead, m.textSize, { style: 'italic' })
   }
-  lines([g.footer.text], g.footer.x, g.footer.y, 0, 12, { align: 'right', color: c.muted })
+  lines([g.footer.text], g.footer.x, g.footer.y, 0, m.footerSize, { align: 'right', color: c.muted })
   ctx.restore()
 }
 
@@ -378,13 +415,23 @@ export function paint(ctx, g, scale = 2) {
 /**
  * A self-contained HTML keepsake (PHASE4.md §7): no scripts, no outside
  * requests. `fontDataUrl` embeds Shippori Mincho so it renders offline.
+ * Given `narrow` (the same collage in the narrow format), the file carries
+ * both and a media query shows the one that fits the screen it is opened on
+ * (PHASE4.md §10), still without a script.
  */
-export function keepsakeHtml(g, { lang = 'en', title, words = [], madeWith, generatedNote = '', fontDataUrl = '' }) {
+export function keepsakeHtml(g, { lang = 'en', title, words = [], madeWith, generatedNote = '', fontDataUrl = '', narrow = null }) {
   const fontFace = fontDataUrl
     ? `@font-face{font-family:'Shippori Mincho';src:url(${fontDataUrl}) format('woff2');font-weight:400}`
     : ''
   const c = PALETTES[g.paper] ?? PALETTES.washi
-  const svg = toSvg(g, { label: title, description: words.join(' / '), fontFace })
+  const description = words.join(' / ')
+  const svg = narrow
+    ? toSvg(g, { label: title, description, idPrefix: 'wide', className: 'wide' }) +
+      toSvg(narrow, { label: title, description, idPrefix: 'narrow', className: 'narrow' })
+    : toSvg(g, { label: title, description })
+  const swap = narrow
+    ? `svg.narrow{display:none}\n@media (max-width:${NARROW_BELOW - 1}px){svg.wide{display:none}svg.narrow{display:block}}\n`
+    : ''
   const list = words.map((w) => `<p>${escapeXml(w).replace(/\n/g, '<br>')}</p>`).join('\n')
   return `<!DOCTYPE html>
 <html lang="${escapeXml(lang)}">
@@ -398,7 +445,7 @@ ${fontFace}
 body{margin:0;background:${c.bg};color:${c.text};font-family:${FONT};line-height:1.8}
 main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
 svg{display:block;width:100%;height:auto}
-.words{margin-top:32px;font-size:15px}
+${swap}.words{margin-top:32px;font-size:15px}
 .words h2{font-size:16px;font-weight:400;color:${c.muted}}
 footer{margin-top:32px;font-size:13px;color:${c.muted}}
 </style>

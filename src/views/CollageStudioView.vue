@@ -5,7 +5,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from '../i18n/index.js'
 import { useLoad } from '../composables/useLoad.js'
 import { DEFAULT_COLLAGE, JOINTS, LAYOUTS, PAPERS, SOUND_PRESETS, getBindings, getFragment, getWork, saveCollage, workPath } from '../services/storage.js'
-import { FONT, keepsakeHtml, layoutCollage, paint, piecesOf, slug, toSvg } from '../services/collage.js'
+import { FONT, NARROW_BELOW, keepsakeHtml, layoutCollage, paint, piecesOf, slug, toSvg } from '../services/collage.js'
 import { CollageSound } from '../services/audio.js'
 import { downloadFile, exportFileName } from '../services/exporter.js'
 import { readSetting, writeSetting } from '../services/settings.js'
@@ -19,6 +19,25 @@ const joints = ref({})
 const status = ref('')
 const fontsReady = ref(0)
 const animate = ref(true)
+
+// On a phone the collage is laid out in the narrow format, so its text is
+// drawn near its real size instead of shrunk to fit (PHASE4.md §10).
+const art = ref(null)
+const room = ref(globalThis.innerWidth ?? 1024)
+const format = computed(() => (room.value < NARROW_BELOW ? 'narrow' : 'wide'))
+let observer = null
+onMounted(() => {
+  if (typeof ResizeObserver !== 'function') return
+  observer = new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width)
+    if (width > 0) room.value = width
+  })
+  watch(art, (el, old) => {
+    if (old) observer.unobserve(old)
+    if (el) observer.observe(el)
+  }, { immediate: true })
+})
+onBeforeUnmount(() => observer?.disconnect())
 
 const { data, error } = useLoad(async () => {
   const work = await getWork(props.id)
@@ -48,11 +67,10 @@ onMounted(async () => {
 
 const parts = computed(() => (data.value?.work ? piecesOf(data.value.work, data.value.fragments, data.value.bindings) : null))
 const seams = computed(() => parts.value?.seams.map((s) => ({ ...s, joint: (s.bindingId && joints.value[s.bindingId]) || s.joint })) ?? [])
-const geometry = computed(() => {
-  if (!parts.value) return null
-  fontsReady.value // re-measure once the font has loaded
+function layOut(fmt) {
   const { work } = data.value
   return layoutCollage({
+    format: fmt,
     key: work.id,
     title: work.title,
     date: formatDate(work.createdAt, { dateStyle: 'long' }),
@@ -62,6 +80,11 @@ const geometry = computed(() => {
     settings: settings.value,
     measure,
   })
+}
+const geometry = computed(() => {
+  if (!parts.value) return null
+  fontsReady.value // re-measure once the font has loaded
+  return layOut(format.value)
 })
 const pieceLabel = (id) => {
   const text = data.value.fragments.get(id)?.text ?? ''
@@ -158,7 +181,9 @@ async function downloadHtml() {
   status.value = ''
   try {
     const font = await (await fetch(fontUrl)).arrayBuffer()
-    const html = keepsakeHtml(geometry.value, {
+    // The keepsake carries both formats and shows the one that fits.
+    const html = keepsakeHtml(layOut('wide'), {
+      narrow: layOut('narrow'),
       lang: locale.value,
       title: data.value.work.title,
       words: words.value,
@@ -187,7 +212,7 @@ async function downloadHtml() {
       </header>
       <div class="layout">
         <figure class="art">
-          <div class="collage-art" v-html="svg"></div>
+          <div ref="art" class="collage-art" :class="format" v-html="svg"></div>
           <details class="words small">
             <summary>{{ t('collage.words') }}</summary>
             <p v-for="(w, i) in words" :key="i" class="prose">{{ w }}</p>
@@ -282,6 +307,8 @@ async function downloadHtml() {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 .collage-art :deep(svg) { display: block; width: 100%; height: auto; }
+/* The narrow format is drawn for phones; on a mid-sized screen keep it near that size. */
+.collage-art.narrow { max-width: 26rem; margin-inline: auto; }
 .words { margin-top: 1rem; }
 .words summary { cursor: pointer; }
 legend { font-size: 1.05rem; margin-bottom: 0.5rem; font-family: var(--font-serif); }

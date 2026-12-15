@@ -234,7 +234,7 @@ export default {
     exportTitle: 'Bawa pulang',
     png: 'Unduh PNG',
     html: 'Unduh kenang-kenangan (HTML)',
-    exportNote: 'Kenang-kenangan adalah satu berkas berisi gambar dan kata-katanya. Berkas ini bisa dibuka tanpa internet di peramban mana pun.',
+    exportNote: 'PNG disimpan dalam bentuk yang kamu lihat di sini: tinggi dan ramping di ponsel, lebih lebar di layar besar. Kenang-kenangan adalah satu berkas berisi gambar dan kata-katanya; berkas ini bisa dibuka tanpa internet di peramban mana pun dan menyesuaikan diri dengan layar tempat ia dibuka.',
     exportError: 'Ekspor tidak dapat dibuat.',
     words: 'Kata-kata dalam kolase ini',
     seamWords: 'Sambungan: {note}',
