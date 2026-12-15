@@ -1,8 +1,9 @@
 // "Clear all Tsugite data" (design §2.3, PHASE1.md §6.4).
 //
-// Engawa lives on the same origin and shares IndexedDB, localStorage and
-// Cache Storage with Tsugite. So this removes only what is Tsugite's: never
-// localStorage.clear(), never an unprefixed cache, never Clear-Site-Data.
+// Engawa and Ishizue live on the same origin and share IndexedDB,
+// localStorage and Cache Storage with Tsugite. So this removes only what is
+// Tsugite's: never localStorage.clear(), never an unprefixed cache, never
+// Clear-Site-Data. tests/isolation.test.js checks that both neighbors survive.
 import { deleteDatabase } from './storage.js'
 import { PREFIX } from './settings.js'
 

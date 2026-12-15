@@ -95,11 +95,13 @@ GitHub Pages serves both projects from the same origin (`https://bowo-prasetyo.g
 | `localStorage` | keys prefixed `tsugite:` | Never call `localStorage.clear()`; clear by prefix only, as Engawa does with `engawa:`. |
 | Cache Storage | caches prefixed `tsugite-` (app shell via the PWA plugin's `cacheId`, `tsugite-models-v1` for weights) | Never delete caches by enumerating `caches.keys()` without filtering by prefix. |
 | Service Worker | scope `./` (i.e. `/tsugite/`) | Never register at the origin root. |
-| HTTP | — | Never send `Clear-Site-Data`; it would wipe Engawa too. |
+| HTTP | — | Never send `Clear-Site-Data`; it would wipe Engawa and Ishizue too. |
 
 **"Clear all local data"** therefore means *Tsugite's* data: the `tsugite` database, `tsugite:` keys and `tsugite-` caches. The confirmation text says so plainly. The persistence request is origin-wide, which is harmless, but the About page notes that it covers both apps.
 
-A unit test (`tests/isolation.test.js`) seeds Engawa-shaped data (an `engawa` database, `engawa:` keys and an `engawa-` cache), runs Tsugite's clear-all, and asserts that the Engawa data survives.
+A third sibling, [*Ishizue*](https://github.com/bowo-prasetyo/ishizue) (礎, `/ishizue/`), now shares the origin too, with an `ishizue` database, `ishizue:` keys and `ishizue-` caches. The same rules protect it.
+
+A unit test (`tests/isolation.test.js`) seeds Engawa-shaped and Ishizue-shaped data (their databases, prefixed keys and caches), runs Tsugite's clear-all, and asserts that both neighbors' data survives.
 
 **A deliberate bridge (after Phase 1):** the shared origin also allows an opt-in "Bring in an Engawa journal entry" action that turns a chosen entry into a Tsugite fragment. The rules:
 
@@ -331,7 +333,7 @@ tsugite/
 │       ├── CollageView.vue       # Phase 4 visual & audio keepsake studio
 │       └── AboutView.vue         # Philosophy, privacy, shared-origin & local AI disclosure
 ├── tests/
-│   ├── isolation.test.js         # clear-all leaves Engawa's data intact
+│   ├── isolation.test.js         # clear-all leaves Engawa's and Ishizue's data intact
 │   ├── exporter.test.js          # export/import round trip & migrations
 │   └── rhythm.test.js            # ja / en / id counting
 ├── scripts/
