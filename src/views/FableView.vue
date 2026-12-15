@@ -51,6 +51,7 @@ async function remove() {
       </template>
       <p v-if="data.work.content.closingLine" class="closing prose">{{ data.work.content.closingLine }}</p>
       <p class="row actions">
+        <RouterLink :to="`/collage/${data.work.id}`" class="button">{{ t('collage.layOut') }}</RouterLink>
         <RouterLink :to="{ path: '/loom/new', query: { with: [...data.fragments.keys()].join(',') } }" class="button">{{ t('loom.weaveAgain') }}</RouterLink>
         <button type="button" class="danger" @click="remove">{{ t('common.delete') }}</button>
       </p>

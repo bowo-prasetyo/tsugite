@@ -11,6 +11,8 @@ import VerseCardsView from './views/VerseCardsView.vue'
 import LoomView from './views/LoomView.vue'
 import LoomWeaveView from './views/LoomWeaveView.vue'
 import FableView from './views/FableView.vue'
+import CollageView from './views/CollageView.vue'
+import CollageStudioView from './views/CollageStudioView.vue'
 import SettingsView from './views/SettingsView.vue'
 import EngawaView from './views/EngawaView.vue'
 import AboutView from './views/AboutView.vue'
@@ -32,6 +34,8 @@ export const routes = [
   { path: '/loom', component: LoomView, meta: { title: 'loom.title' } },
   { path: '/loom/new', component: LoomWeaveView, meta: { title: 'loom.newTitle' } },
   { path: '/loom/:id', component: FableView, props: true, meta: { title: 'loom.title' } },
+  { path: '/collage', component: CollageView, meta: { title: 'collage.title' } },
+  { path: '/collage/:id', component: CollageStudioView, props: true, meta: { title: 'collage.title' } },
   { path: '/engawa', component: EngawaView, meta: { title: 'engawa.title' } },
   { path: '/settings', component: SettingsView, meta: { title: 'settings.title' } },
   { path: '/about', component: AboutView, meta: { title: 'about.title' } },

@@ -46,6 +46,7 @@ async function remove() {
       <p v-if="data.work.content.closingLine" class="closing prose">{{ data.work.content.closingLine }}</p>
       <p class="row actions">
         <RouterLink :to="`/notebook/${data.work.id}/edit`" class="button">{{ t('vignette.edit') }}</RouterLink>
+        <RouterLink :to="`/collage/${data.work.id}`" class="button">{{ t('collage.layOut') }}</RouterLink>
         <button type="button" class="danger" @click="remove">{{ t('common.delete') }}</button>
       </p>
     </article>

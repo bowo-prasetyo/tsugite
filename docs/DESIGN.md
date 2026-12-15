@@ -195,9 +195,10 @@ A finished piece bound together from one or more fragments in any phase.
     "closingLine": "",
     "companionVoice": "observer-gentle",
     "collage": {
-      "paperGrain": "washi-warm",
-      "seamStyle": "gold-joinery",
-      "soundPreset": "morning-sweep"
+      "paper": "washi",
+      "layout": "column",
+      "showNotes": true,
+      "sound": "morning-sweep"
     }
   },
   "aiAssisted": false
@@ -274,6 +275,8 @@ This phase is optional and independent: it may ship after Phase 4 or not at all,
 * **Guardrails:** strict system instructions keep outputs brief, warm and non-preachy. Every generated block is marked `generated: true` and labeled as generated text in the UI and in every export.
 
 ### 4.4 Phase 4: *Kintsugi* Visual & Sound Collage (`/#/collage`): *Sensory Binding*
+
+*Implementation notes: [PHASE4.md](PHASE4.md).*
 
 * **Inspiration:** Physical *soko tatal* joinery and *kintsugi*: making the seams where fragments meet visible, tactile and harmonious.
 * **Core Experience:**
