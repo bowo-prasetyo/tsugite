@@ -24,6 +24,8 @@ export default {
     delete: 'Hapus',
     loading: 'Membuka buku catatan…',
     storageError: 'Browser ini tidak mengizinkan Tsugite menyimpan apa pun. Mode penjelajahan pribadi atau pengaturan privasi yang ketat bisa menjadi penyebabnya.',
+    updateReady: 'Versi baru Tsugite sudah siap. Simpan dulu yang sedang kamu tulis, lalu muat ulang.',
+    reload: 'Muat ulang',
   },
   workbench: {
     fromEngawa: 'Bawa renungan dari Engawa',

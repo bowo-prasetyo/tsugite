@@ -4,6 +4,7 @@ import App from './App.vue'
 import { createAppRouter } from './router.js'
 import { applyDocumentLang } from './i18n/index.js'
 import { appRoot, pageLocale } from './i18n/pages.js'
+import { watchForUpdates } from './services/updates.js'
 
 applyDocumentLang()
 createApp(App).use(createAppRouter()).mount('#app')
@@ -15,6 +16,8 @@ createApp(App).use(createAppRouter()).mount('#app')
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => {
     const root = appRoot(location.href, pageLocale())
-    navigator.serviceWorker.register(new URL('sw.js', root), { scope: root.pathname })
+    const registration = navigator.serviceWorker.register(new URL('sw.js', root), { scope: root.pathname })
+    registration.catch(() => {}) // Tsugite still works online without the worker.
+    watchForUpdates({ registration }) // before the worker can take over
   })
 }
