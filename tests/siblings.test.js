@@ -37,19 +37,23 @@ describe('sibling links', () => {
     expect(siblingUrl('engawa', 'fr')).toBe('https://bowo-prasetyo.github.io/engawa/')
     // Ishizue has one page for every language.
     expect(siblingUrl('ishizue', 'ja')).toBe('https://bowo-prasetyo.github.io/ishizue/')
+    // Tsumugi has a page per language, like Engawa.
+    expect(siblingUrl('tsumugi', 'id')).toBe('https://bowo-prasetyo.github.io/tsumugi/id/')
+    expect(siblingUrl('tsumugi', 'en')).toBe('https://bowo-prasetyo.github.io/tsumugi/')
   })
 
   it.each([
     ['en', ''],
     ['ja', 'ja/'],
     ['id', 'id/'],
-  ])('About names both siblings with a link each (%s)', async (lang, page) => {
+  ])('About names all three siblings with a link each (%s)', async (lang, page) => {
     locale.value = lang
     const w = await mountAt(AboutView, '/about')
     const links = w.findAll('.siblings a')
     expect(links.map((a) => a.attributes('href'))).toEqual([
       `https://bowo-prasetyo.github.io/engawa/${page}`,
       'https://bowo-prasetyo.github.io/ishizue/',
+      `https://bowo-prasetyo.github.io/tsumugi/${page}`,
     ])
     for (const a of links) expect(a.attributes('target')).toBeUndefined()
   })
