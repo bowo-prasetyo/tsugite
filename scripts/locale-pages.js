@@ -14,6 +14,11 @@
 // the pages with their alternates. Absolute URLs need to know where the site
 // lives: package.json "homepage", or TSUGITE_SITE_URL for a fork. Without
 // either, those tags and the sitemap are left out and everything else works.
+//
+// Each page also carries a short introduction inside <div id="app"> (see
+// PRERENDER below): a heading, a few sentences from the About page, and plain
+// links to the other languages and to the sibling apps. Crawlers that do not
+// run JavaScript read it; the app replaces it as soon as it starts.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -21,6 +26,7 @@ import en from '../src/i18n/en.js'
 import ja from '../src/i18n/ja.js'
 import id from '../src/i18n/id.js'
 import { DEFAULT_LOCALE, pagePath } from '../src/i18n/pages.js'
+import { SIBLINGS, siblingUrl } from '../src/services/siblings.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -59,6 +65,59 @@ export const pageUrl = (siteUrl, locale) => new URL(pagePath(locale), siteUrl).h
 function replaceOnce(html, pattern, replacement, what) {
   if (!pattern.test(html)) throw new Error(`locale-pages: index.html has no ${what}`)
   return html.replace(pattern, replacement)
+}
+
+// What the introduction says, as dictionary keys. Every key is translated in
+// every language, which tests/pages.test.js checks.
+export const PRERENDER = {
+  paragraphs: ['about.p1', 'about.p2', 'about.p3'],
+  listTitle: 'about.privacyTitle',
+  list: ['about.privacy1', 'about.privacy2'],
+  siblingsTitle: 'about.siblingTitle',
+  languagesTitle: 'appearance.language',
+}
+
+const lookup = (dict, key) => key.split('.').reduce((node, part) => (node == null ? undefined : node[part]), dict)
+
+/** A dictionary entry as text, falling back to English. */
+function text(dict, key) {
+  const value = lookup(dict, key) ?? lookup(en, key)
+  if (value == null) throw new Error(`locale-pages: no text for ${key}`)
+  return value
+}
+
+/** Relative link from one language's page to another's. */
+export const languageHref = (from, to) => (pagePath(from) ? '../' : './') + pagePath(to)
+
+/**
+ * The introduction a page shows before the app starts, and all that a crawler
+ * without JavaScript sees: the page's title as a heading, a few sentences, and
+ * links to the other languages and the sibling apps.
+ */
+export function prerenderHtml(locale) {
+  const dict = DICTIONARIES[locale]
+  const list = [].concat(PRERENDER.list).flatMap((key) => text(dict, key))
+  const languages = PAGE_LOCALES.map((other) => {
+    const current = other === locale ? ' aria-current="page"' : ''
+    const name = escapeHtml(DICTIONARIES[other].meta.languageName)
+    return `<li><a href="${languageHref(locale, other)}" hreflang="${other}" lang="${other}"${current}>${name}</a></li>`
+  })
+  const siblings = SIBLINGS.map((app) => {
+    const name = escapeHtml(text(dict, `about.siblings.${app}.name`))
+    const about = escapeHtml(text(dict, `about.siblings.${app}.text`))
+    return `<li><a href="${siblingUrl(app, locale)}">${name}</a>: ${about}</li>`
+  })
+  return [
+    '<div class="page prerender">',
+    `<h1>${escapeHtml(dict.meta.title)}</h1>`,
+    ...PRERENDER.paragraphs.map((key) => `<p>${escapeHtml(text(dict, key))}</p>`),
+    `<h2>${escapeHtml(text(dict, PRERENDER.listTitle))}</h2>`,
+    `<ul>${list.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`,
+    `<h2>${escapeHtml(text(dict, PRERENDER.siblingsTitle))}</h2>`,
+    `<ul>${siblings.join('')}</ul>`,
+    `<nav aria-label="${escapeHtml(text(dict, PRERENDER.languagesTitle))}"><ul>${languages.join('')}</ul></nav>`,
+    '</div>',
+  ].join('\n')
 }
 
 /** Head tags that need the site's absolute URL. */
@@ -114,6 +173,7 @@ export function localizeHtml(html, locale, siteUrl) {
     'meta description',
   )
   out = replaceOnce(out, /<noscript>[^<]*<\/noscript>/, `<noscript>${escapeHtml(dict.meta.noscript)}</noscript>`, '<noscript>')
+  out = replaceOnce(out, /<div id="app"><\/div>/, () => `<div id="app">\n${prerenderHtml(locale)}\n</div>`, '<div id="app">')
   if (nested) out = out.replace(/\b(href|src)="\.\//g, '$1="../')
   if (siteUrl) {
     const tags = linkTags(locale, siteUrl, dict).map((tag) => `    ${tag}\n`).join('')
