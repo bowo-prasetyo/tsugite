@@ -7,9 +7,10 @@
 
 export const SITE = 'https://bowo-prasetyo.github.io/'
 
-// Engawa, Tsugite and Tsumugi have a page per language (English at the root);
-// Ishizue has one page and switches language inside the app.
-const LANGUAGE_PAGES = { engawa: ['ja', 'id'], tsugite: ['ja', 'id'], ishizue: [], tsumugi: ['ja', 'id'] }
+export const SIBLINGS = ['engawa', 'ishizue', 'tsumugi']
+
+// Every app in the family has a page per language, English at the root.
+const LANGUAGE_PAGES = { engawa: ['ja', 'id'], tsugite: ['ja', 'id'], ishizue: ['ja', 'id'], tsumugi: ['ja', 'id'] }
 
 /** The address of a sibling app, in the visitor's language where it has a page for it. */
 export function siblingUrl(app, locale = 'en') {

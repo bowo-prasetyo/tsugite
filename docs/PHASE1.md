@@ -217,6 +217,8 @@ Copied from Engawa (its design §7.7) so that search engines and shared links se
 * **Which language shows:** a language page always shows its language, whatever was chosen before, because that is what the search result or link promised. The root page shows the saved choice, then the browser's languages.
 * **Switching language** moves the address to that language's page with `history.replaceState`, keeping the hash route, so a reload or bookmark keeps the language, and the page itself does not reload. Back and Forward follow the address.
 * **Paths:** `src/i18n/pages.js` finds the app root from any page, so data files (`data/prompts.json`) and the service worker always come from the root. The worker is registered once, at the root, with the root as its scope, and covers all three pages.
+* **Text before the app starts:** not every crawler runs JavaScript, so each page also carries a short introduction inside `<div id="app">`: `meta.title` as the one `<h1>`, the About page's three paragraphs and privacy notes, the sibling apps and the other languages, all in the page's language (`PRERENDER` in `scripts/locale-pages.js`). The app replaces it when it starts. It is plain HTML, with nothing for the security policy to block.
+* **Links crawlers can follow:** the language switcher is a `<select>` and the views are hash routes, so neither gives a crawler a link. The introduction and the footer of every view (`SiteFooter.vue`) carry plain links to each language's page (with `hreflang`) and to the sibling apps in the page's language. A plain click on a language link switches in place, like the switcher.
 * **The social preview** (`public/social-preview.png`, 1280 × 640) is rendered from `docs/brand/social-preview.svg` by `npm run icons`.
 
-Tests: `tests/pages.test.js`, adapted from Engawa's.
+Tests: `tests/pages.test.js` and `tests/footer.test.js`, adapted from Engawa's.

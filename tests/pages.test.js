@@ -6,6 +6,8 @@ import {
   DICTIONARIES,
   OG_LOCALE,
   PAGE_LOCALES,
+  PRERENDER,
+  languageHref,
   localizeHtml,
   resolveSiteUrl,
   sitemapXml,
@@ -114,6 +116,53 @@ describe('built language pages', () => {
       expect(meta.title.length, `${locale} meta.title`).toBeLessThanOrEqual(60)
       expect(meta.description.length, `${locale} meta.description`).toBeLessThanOrEqual(160)
     }
+  })
+})
+
+describe('introduction for crawlers', () => {
+  const lookup = (dict, key) => key.split('.').reduce((node, part) => node?.[part], dict)
+  const appDiv = (html) => html.slice(html.indexOf('<div id="app">'), html.indexOf('<noscript>'))
+
+  it('puts a heading, About text and links inside the app element', () => {
+    for (const locale of PAGE_LOCALES) {
+      const dict = DICTIONARIES[locale]
+      const intro = appDiv(localizeHtml(BUILT, locale, SITE))
+      expect(intro).toContain(`<h1>${dict.meta.title}</h1>`)
+      for (const key of PRERENDER.paragraphs) expect(intro).toContain(lookup(dict, key).slice(0, 40))
+      expect(intro.match(/<h1>/g)).toHaveLength(1)
+    }
+  })
+
+  it('links every language page to the others, relative to where it is', () => {
+    expect(languageHref('en', 'ja')).toBe('./ja/')
+    expect(languageHref('ja', 'en')).toBe('../')
+    expect(languageHref('ja', 'id')).toBe('../id/')
+    const ja = appDiv(localizeHtml(BUILT, 'ja', SITE))
+    expect(ja).toContain('<a href="../" hreflang="en" lang="en">English</a>')
+    expect(ja).toContain('<a href="../ja/" hreflang="ja" lang="ja" aria-current="page">日本語</a>')
+    expect(ja).toContain('<a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a>')
+  })
+
+  it('links the sibling apps in the page language', () => {
+    const id = appDiv(localizeHtml(BUILT, 'id', SITE))
+    for (const app of ['engawa', 'ishizue', 'tsumugi']) {
+      expect(id).toContain(`<a href="https://bowo-prasetyo.github.io/${app}/id/">`)
+    }
+    const en = appDiv(localizeHtml(BUILT, 'en', null))
+    expect(en).toContain('<a href="https://bowo-prasetyo.github.io/engawa/">')
+    expect(en).toContain('<a href="./ja/" hreflang="ja"')
+  })
+
+  it('says it in the page language, never in English by fallback', () => {
+    const keys = [...PRERENDER.paragraphs, PRERENDER.listTitle, ...[].concat(PRERENDER.list), PRERENDER.siblingsTitle, PRERENDER.languagesTitle]
+    for (const locale of PAGE_LOCALES) {
+      for (const key of keys) expect(lookup(DICTIONARIES[locale], key), `${locale} ${key}`).toBeTruthy()
+    }
+  })
+
+  it('adds no inline script or style, which the security policy would block', () => {
+    const intro = appDiv(localizeHtml(BUILT, 'ja', SITE))
+    expect(intro).not.toMatch(/<script|<style|style=|\son\w+=/)
   })
 })
 

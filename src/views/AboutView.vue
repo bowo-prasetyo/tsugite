@@ -1,9 +1,8 @@
 <script setup>
 import { useI18n } from '../i18n/index.js'
 import TsugiteMark from '../components/TsugiteMark.vue'
-import { siblingUrl } from '../services/siblings.js'
+import { SIBLINGS, siblingUrl } from '../services/siblings.js'
 const { t, locale } = useI18n()
-const SIBLINGS = ['engawa', 'ishizue', 'tsumugi']
 </script>
 
 <template>
