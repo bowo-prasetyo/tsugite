@@ -8,7 +8,7 @@ A *tsugite* is a joint in Japanese timber framing: two pieces of wood cut to fit
 
 **Open it:** [bowo-prasetyo.github.io/tsugite](https://bowo-prasetyo.github.io/tsugite/), in English, [日本語](https://bowo-prasetyo.github.io/tsugite/ja/) or [Bahasa Indonesia](https://bowo-prasetyo.github.io/tsugite/id/). It works offline after the first visit and can be installed to a phone's home screen.
 
-**Status:** Phases 1–4 of the [design](docs/DESIGN.md) are live: the Everyday Vignette Notebook, the Linked-Verse & Haiku Studio, the Fable Loom and the Kintsugi Collage. The first step of Phase 3b, *questions at the seams*, is an experimental, off-by-default setting. Reflections from Engawa and stones from Ishizue can be brought in as scraps.
+**Status:** Phases 1–4 of the [design](docs/DESIGN.md) are live: the Everyday Vignette Notebook, the Linked-Verse & Haiku Studio, the Fable Loom and the Kintsugi Collage. The first step of Phase 3b, *questions at the seams*, is an experimental, off-by-default setting. Reflections from Engawa, stones from Ishizue and thread entries from Tsumugi can be brought in as scraps.
 
 ## What it does
 
@@ -24,7 +24,7 @@ A *tsugite* is a joint in Japanese timber framing: two pieces of wood cut to fit
 
 **Questions at the seams** (experimental, off by default). Where the browser has its own built-in language model, it can ask a few gentle questions about what joins two pieces. It never writes the note, its questions are not saved, and it runs on the device.
 
-**From the sibling apps.** Bring reflections in from [Engawa](https://github.com/bowo-prasetyo/engawa)'s journal (from this browser or an export file), and stones from [Ishizue](https://github.com/bowo-prasetyo/ishizue) (a file it saves for Tsugite). Each arrives as a scrap with a tag saying where it came from.
+**From the sibling apps.** Bring reflections in from [Engawa](https://github.com/bowo-prasetyo/engawa)'s journal (from this browser or an export file), stones from [Ishizue](https://github.com/bowo-prasetyo/ishizue) and thread entries from [Tsumugi](https://github.com/bowo-prasetyo/tsumugi) (each a file the app saves for Tsugite). Each arrives as a scrap with a tag saying where it came from.
 
 **Everywhere:** English, 日本語 and Bahasa Indonesia, each with its own address; washi (day) and sumi (night) themes; reduced motion; screen-reader friendly. Backups as JSON, and an export of everything as Markdown.
 
@@ -34,18 +34,20 @@ A *tsugite* is a joint in Japanese timber framing: two pieces of wood cut to fit
 * Everything you write stays in this browser, on this device. Settings has a backup, a Markdown export, a request to keep data through browser clean-ups, and a way to clear all of Tsugite's data, and only Tsugite's.
 * Tsugite never connects visitors to each other.
 
-## A sanctuary of three rooms
+## A sanctuary of four rooms
 
-Tsugite is one of three sibling apps, all drawing on the Wali Songo's quiet tradition and on Japanese architecture:
+Tsugite is one of four sibling apps, all drawing on the Wali Songo's quiet tradition and on Japanese architecture:
 
 * [**Engawa**](https://github.com/bowo-prasetyo/engawa) (縁側, the veranda): unhurried evening rest.
 * **Tsugite** (継手, the joinery): binding everyday fragments into something whole.
 * [**Ishizue**](https://github.com/bowo-prasetyo/ishizue) (礎, the foundation stone): a pocket anchor for loud moments.
+* [**Tsumugi**](https://github.com/bowo-prasetyo/tsumugi) (紡ぎ, the spun thread): a quiet question paired with a small kindness, and a private thread of both.
 
-The three are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Tsugite only ever uses the IndexedDB database `tsugite`, `localStorage` keys starting with `tsugite:` and caches starting with `tsugite-`. Never clear storage wholesale: `tests/isolation.test.js` seeds Engawa's and Ishizue's data and checks that clearing Tsugite leaves both intact.
+The four are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Tsugite only ever uses the IndexedDB database `tsugite`, `localStorage` keys starting with `tsugite:` and caches starting with `tsugite-`. Never clear storage wholesale: `tests/isolation.test.js` seeds Engawa's, Ishizue's and Tsumugi's data and checks that clearing Tsugite leaves all three intact.
 
 * **Engawa:** the one place Tsugite reads another app's data is the Engawa bridge, read-only and only when the visitor asks. [docs/ENGAWA_BRIDGE.md](docs/ENGAWA_BRIDGE.md) is the contract it relies on.
 * **Ishizue:** stones arrive only as a file the visitor saves in Ishizue and brings in here; Tsugite never opens Ishizue's database. [docs/ISHIZUE_BRIDGE.md](docs/ISHIZUE_BRIDGE.md) is the contract, and both repositories test against the same example file.
+* **Tsumugi:** thread entries arrive the same way, as a file the visitor saves in Tsumugi, choosing which text of each entry travels. [docs/TSUMUGI_BRIDGE.md](docs/TSUMUGI_BRIDGE.md) is the contract.
 
 ## Documents
 
@@ -55,7 +57,7 @@ The three are served from `bowo-prasetyo.github.io`, so they share the browser's
 * [Phase 3](docs/PHASE3.md): the Fable Loom
 * [Phase 4](docs/PHASE4.md): the Kintsugi Collage
 * [Phase 3b](docs/PHASE3B.md): questions at the seams
-* [Engawa bridge](docs/ENGAWA_BRIDGE.md) and [Ishizue bridge](docs/ISHIZUE_BRIDGE.md): what Tsugite reads from its siblings
+* [Engawa bridge](docs/ENGAWA_BRIDGE.md), [Ishizue bridge](docs/ISHIZUE_BRIDGE.md) and [Tsumugi bridge](docs/TSUMUGI_BRIDGE.md): what Tsugite reads from its siblings
 * [Brand identity](docs/BRAND.md): the mark, palette and icons
 
 ## Development
