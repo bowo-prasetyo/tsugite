@@ -1,0 +1,29 @@
+{
+  "app": "tsumugi",
+  "kind": "tsugite-fragments",
+  "schemaVersion": 1,
+  "exportedAt": 1797206400000,
+  "fragments": [
+    {
+      "kind": "line",
+      "text": "Slowing down inside made it much easier to be genuinely present for someone else.",
+      "locale": "en",
+      "createdAt": 1797142020000,
+      "source": { "type": "tsumugi", "threadId": "0b7e4c2a-1d3f-4a5b-8c6d-7e8f9a0b1c2d", "strand": "reflection" }
+    },
+    {
+      "kind": "line",
+      "text": "隣の人の重い荷物を、階段の上まで一緒に運んだ。",
+      "locale": "ja",
+      "createdAt": 1797055620000,
+      "source": { "type": "tsumugi", "threadId": "5c4d3e2f-1a0b-4c9d-8e7f-6a5b4c3d2e1f", "strand": "outward" }
+    },
+    {
+      "kind": "line",
+      "text": "Aku sadar sedang terburu-buru saat orang lain berbicara.",
+      "locale": "id",
+      "createdAt": 1796969220000,
+      "source": { "type": "tsumugi", "threadId": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f2a3b4c5d", "strand": "inward" }
+    }
+  ]
+}

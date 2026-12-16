@@ -7,6 +7,7 @@ import { CLIMATE_IDS, suggestClimate } from '../services/seasons.js'
 import { addFragmentsIfAbsent, importAll, persistenceStatus, readAll, requestPersistence } from '../services/storage.js'
 import { isEngawaExport } from '../services/engawaBridge.js'
 import { IshizueFileError, isIshizueFile, parseIshizueFile } from '../services/ishizueBridge.js'
+import { TsumugiFileError, isTsumugiFile, parseTsumugiFile } from '../services/tsumugiBridge.js'
 import { RouterLink } from 'vue-router'
 import { siblingUrl } from '../services/siblings.js'
 import { BackupError, downloadFile, exportFileName, parseBackup, toBackupJson, toMarkdown } from '../services/exporter.js'
@@ -69,6 +70,7 @@ async function importFile(event) {
   const text = await file.text()
   if (looksLikeEngawa(text)) return report('engawa', t('settings.importIsEngawa'))
   if (looksLikeIshizue(text)) return importIshizue(text)
+  if (looksLikeTsumugi(text)) return importTsumugi(text)
   try {
     const counts = await importAll(parseBackup(text))
     report('notice', t('settings.importDone', counts))
@@ -94,6 +96,28 @@ async function importIshizue(text) {
 function looksLikeIshizue(text) {
   try {
     return isIshizueFile(JSON.parse(text))
+  } catch {
+    return false
+  }
+}
+
+// Thread entries Tsumugi saved for Tsugite (TSUMUGI_BRIDGE.md): the visitor
+// chose them, and which text of each, in Tsumugi, so all of them come in,
+// each only once.
+async function importTsumugi(text) {
+  try {
+    const { fragments, invalid } = parseTsumugiFile(text)
+    const counts = await addFragmentsIfAbsent(fragments)
+    report('notice', t('settings.importTsumugiDone', { ...counts, invalid: counts.invalid + invalid }))
+  } catch (e) {
+    const key = { backup: 'importTsumugiBackup', newer: 'importTsumugiNewer', 'not-tsumugi': 'importUnreadable' }[e instanceof TsumugiFileError ? e.code : '']
+    report('error', key ? t(`settings.${key}`) : t('common.storageError'))
+  }
+}
+
+function looksLikeTsumugi(text) {
+  try {
+    return isTsumugiFile(JSON.parse(text))
   } catch {
     return false
   }
@@ -169,6 +193,12 @@ async function clearAll() {
         <h3>{{ t('settings.ishizue') }}</h3>
         <p class="small">{{ t('settings.ishizueHint') }}</p>
         <p><a :href="siblingUrl('ishizue', locale)">{{ t('settings.ishizueLink') }}</a></p>
+      </div>
+
+      <div class="panel stack">
+        <h3>{{ t('settings.tsumugi') }}</h3>
+        <p class="small">{{ t('settings.tsumugiHint') }}</p>
+        <p><a :href="siblingUrl('tsumugi', locale)">{{ t('settings.tsumugiLink') }}</a></p>
       </div>
 
       <div class="panel stack">
