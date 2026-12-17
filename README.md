@@ -34,16 +34,17 @@ A *tsugite* is a joint in Japanese timber framing: two pieces of wood cut to fit
 * Everything you write stays in this browser, on this device. Settings has a backup, a Markdown export, a request to keep data through browser clean-ups, and a way to clear all of Tsugite's data, and only Tsugite's.
 * Tsugite never connects visitors to each other.
 
-## A sanctuary of four rooms
+## A sanctuary of five rooms
 
-Tsugite is one of four sibling apps, all drawing on the Wali Songo's quiet tradition and on Japanese architecture:
+Tsugite is one of five sibling apps, all drawing on the Wali Songo's quiet tradition and on Japanese architecture:
 
 * [**Engawa**](https://github.com/bowo-prasetyo/engawa) (縁側, the veranda): unhurried evening rest.
 * **Tsugite** (継手, the joinery): binding everyday fragments into something whole.
 * [**Ishizue**](https://github.com/bowo-prasetyo/ishizue) (礎, the foundation stone): a pocket anchor for loud moments.
 * [**Tsumugi**](https://github.com/bowo-prasetyo/tsumugi) (紡ぎ, the spun thread): a quiet question paired with a small kindness, and a private thread of both.
+* [**Shikii**](https://github.com/bowo-prasetyo/shikii) (敷居, the threshold): one everyday moment to notice before stepping into shared spaces, and private field notes.
 
-The four are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Tsugite only ever uses the IndexedDB database `tsugite`, `localStorage` keys starting with `tsugite:` and caches starting with `tsugite-`. Never clear storage wholesale: `tests/isolation.test.js` seeds Engawa's, Ishizue's and Tsumugi's data and checks that clearing Tsugite leaves all three intact.
+The five are served from `bowo-prasetyo.github.io`, so they share the browser's storage. Tsugite only ever uses the IndexedDB database `tsugite`, `localStorage` keys starting with `tsugite:` and caches starting with `tsugite-`. Never clear storage wholesale: `tests/isolation.test.js` seeds Engawa's, Ishizue's, Tsumugi's and Shikii's data and checks that clearing Tsugite leaves all four intact.
 
 * **Engawa:** the one place Tsugite reads another app's data is the Engawa bridge, read-only and only when the visitor asks. [docs/ENGAWA_BRIDGE.md](docs/ENGAWA_BRIDGE.md) is the contract it relies on.
 * **Ishizue:** stones arrive only as a file the visitor saves in Ishizue and brings in here; Tsugite never opens Ishizue's database. [docs/ISHIZUE_BRIDGE.md](docs/ISHIZUE_BRIDGE.md) is the contract, and both repositories test against the same example file.

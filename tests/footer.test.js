@@ -57,7 +57,7 @@ describe('site footer', () => {
     expect(i18n.locale.value).toBe('en')
   })
 
-  it('links the three siblings in the visitor language', async () => {
+  it('links the four siblings in the visitor language', async () => {
     const { i18n, w } = await mountFooter()
     i18n.setLocale('ja')
     await w.vm.$nextTick()
@@ -66,6 +66,7 @@ describe('site footer', () => {
       'https://bowo-prasetyo.github.io/engawa/ja/',
       'https://bowo-prasetyo.github.io/ishizue/ja/',
       'https://bowo-prasetyo.github.io/tsumugi/ja/',
+      'https://bowo-prasetyo.github.io/shikii/ja/',
     ])
   })
 })

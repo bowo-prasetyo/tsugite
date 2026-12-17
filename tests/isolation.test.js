@@ -1,5 +1,5 @@
-// Tsugite, Engawa, Ishizue and Tsumugi share an origin, and with it IndexedDB,
-// localStorage and Cache Storage. Clearing Tsugite must leave all three
+// Tsugite, Engawa, Ishizue, Tsumugi and Shikii share an origin, and with it IndexedDB,
+// localStorage and Cache Storage. Clearing Tsugite must leave all four
 // neighbors' data intact (design §2.3).
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -60,15 +60,31 @@ async function seedTsumugi() {
   localStorage.setItem('tsumugi:logLock', '{"salt":"c2FsdA==","hash":"aGFzaA==","iterations":1000}')
 }
 
+const SHIKII_NOTE = { schemaVersion: 1, id: 'n1', createdAt: 1, updatedAt: 1, kind: 'observation', thresholdId: null, context: 'Shoes by the step.', takeaway: '', locale: 'en' }
+
+async function seedShikii() {
+  const db = await openDB('shikii', 1, {
+    upgrade(database) {
+      database.createObjectStore('notes', { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+      database.createObjectStore('postures', { keyPath: 'id' }).createIndex('createdAt', 'createdAt')
+    },
+  })
+  await db.put('notes', SHIKII_NOTE)
+  db.close()
+  localStorage.setItem('shikii:situation', '"repair"')
+  localStorage.setItem('shikii:notesLock', '{"salt":"c2FsdA==","hash":"aGFzaA==","iterations":1000}')
+}
+
 beforeEach(() => {
   localStorage.clear() // test setup only: the app itself never does this
 })
 
 describe('clear all Tsugite data', () => {
-  it('removes Tsugite’s database, keys and data caches, and nothing of Engawa’s, Ishizue’s or Tsumugi’s', async () => {
+  it('removes Tsugite’s database, keys and data caches, and nothing of Engawa’s, Ishizue’s, Tsumugi’s or Shikii’s', async () => {
     await seedEngawa()
     await seedIshizue()
     await seedTsumugi()
+    await seedShikii()
     await addScrap({ parts: { happened: 'A Tsugite scrap' } })
     writeSetting('climate', 'tropical')
     writeSetting('locale', 'id')
@@ -81,6 +97,7 @@ describe('clear all Tsugite data', () => {
       'ishizue-data-v1',
       'tsumugi-precache-v2-https://bowo-prasetyo.github.io/tsumugi/',
       'tsumugi-later-data-v1',
+      'shikii-precache-v2-https://bowo-prasetyo.github.io/shikii/',
     ])
 
     await clearAllTsugiteData({ storage: localStorage, cacheStorage: caches })
@@ -119,6 +136,14 @@ describe('clear all Tsugite data', () => {
     expect(localStorage.getItem('tsumugi:logLock')).toContain('"iterations":1000')
     expect(caches.names()).toContain('tsumugi-precache-v2-https://bowo-prasetyo.github.io/tsumugi/')
     expect(caches.names()).toContain('tsumugi-later-data-v1')
+
+    // Shikii is untouched.
+    const shikii = await openDB('shikii', 1)
+    expect(await shikii.getAll('notes')).toEqual([SHIKII_NOTE])
+    shikii.close()
+    expect(localStorage.getItem('shikii:situation')).toBe('"repair"')
+    expect(localStorage.getItem('shikii:notesLock')).toContain('"iterations":1000')
+    expect(caches.names()).toContain('shikii-precache-v2-https://bowo-prasetyo.github.io/shikii/')
     await closeDb()
   })
 
@@ -128,6 +153,7 @@ describe('clear all Tsugite data', () => {
     expect(isClearableCache('engawa-anything')).toBe(false)
     expect(isClearableCache('ishizue-data-v1')).toBe(false)
     expect(isClearableCache('tsumugi-later-data-v1')).toBe(false)
+    expect(isClearableCache('shikii-precache-v2-x')).toBe(false)
     expect(isClearableCache('workbox-precache-v2-x')).toBe(false)
   })
 
