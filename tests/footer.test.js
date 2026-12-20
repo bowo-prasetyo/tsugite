@@ -61,12 +61,27 @@ describe('site footer', () => {
     const { i18n, w } = await mountFooter()
     i18n.setLocale('ja')
     await w.vm.$nextTick()
-    const siblings = w.findAll('a:not([hreflang])').map((a) => a.attributes('href'))
+    const siblings = w.findAll('a:not([hreflang]):not(.instruments-link)').map((a) => a.attributes('href'))
     expect(siblings).toEqual([
       'https://bowo-prasetyo.github.io/engawa/ja/',
       'https://bowo-prasetyo.github.io/ishizue/ja/',
       'https://bowo-prasetyo.github.io/tsumugi/ja/',
       'https://bowo-prasetyo.github.io/shikii/ja/',
     ])
+  })
+
+  it.each([
+    ['en', 'https://bowo-prasetyo.github.io/projects/', 'Instruments, all apps by Bowo Prasetyo'],
+    ['ja', 'https://bowo-prasetyo.github.io/projects/ja/', 'Instruments：Bowo Prasetyo のアプリ一覧'],
+    ['id', 'https://bowo-prasetyo.github.io/projects/id/', 'Instruments, semua aplikasi Bowo Prasetyo'],
+  ])('links to Instruments, the page of all the apps, in the visitor language (%s)', async (lang, href, label) => {
+    const { i18n, w } = await mountFooter()
+    i18n.setLocale(lang)
+    await w.vm.$nextTick()
+    const link = w.find('.instruments a')
+    expect(link.attributes('href')).toBe(href)
+    expect(link.text()).toBe(label)
+    expect(link.attributes('target')).toBeUndefined()
+    expect(link.find('svg').attributes('aria-hidden')).toBe('true')
   })
 })
