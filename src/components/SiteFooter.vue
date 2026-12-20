@@ -4,7 +4,7 @@
 // search engines do not follow; these are ordinary links they can.
 import { useI18n } from '../i18n/index.js'
 import { appRoot, pageLocale, pagePath } from '../i18n/pages.js'
-import { SIBLINGS, siblingUrl } from '../services/siblings.js'
+import { SIBLINGS, instrumentsUrl, siblingUrl } from '../services/siblings.js'
 
 const { t, locale, setLocale, LOCALES, messages } = useI18n()
 
@@ -46,6 +46,9 @@ function choose(event, target) {
         </li>
       </ul>
     </nav>
+    <p class="instruments">
+      <a class="instruments-link" :href="instrumentsUrl(locale)"><svg class="instruments-mark" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 12 17 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><circle cx="12" cy="12" r="2" fill="currentColor" /></svg>{{ t('about.instruments') }}</a>
+    </p>
   </footer>
 </template>
 
@@ -62,4 +65,8 @@ function choose(event, target) {
 nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.25rem 0.75rem; }
 ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.75rem; list-style: none; margin: 0; padding: 0; }
 [aria-current='page'] { font-weight: 600; text-decoration: none; color: inherit; }
+/* Instruments, the page of all Bowo Prasetyo's apps: a quiet line of its own. */
+.instruments { margin: 0; }
+.instruments a { white-space: nowrap; }
+.instruments-mark { display: inline-block; vertical-align: -0.15em; margin-right: 0.3em; }
 </style>

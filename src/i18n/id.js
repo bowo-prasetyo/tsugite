@@ -344,6 +344,7 @@ export default {
     privacy1: 'Tsugite tidak memiliki akun, server yang menyimpan tulisanmu, ataupun analitik. Semua yang kamu tulis tetap di browser ini, di perangkat ini.',
     privacy2: 'Aplikasi ini tidak menghubungi situs lain. Setelah kunjungan pertama, aplikasi ini bisa dipakai secara luring.',
     siblingTitle: 'Ruang lain di rumah yang sama',
+    instruments: 'Instruments, semua aplikasi Bowo Prasetyo',
     siblingIntro: 'Tsugite punya empat saudara, dibuat dengan semangat yang sama dan sama-sama menjaga privasimu. Masing-masing untuk saat yang berbeda.',
     siblings: {
       engawa: { name: 'Engawa 縁側, beranda', text: 'Untuk akhir hari: jurnal pribadi, lanskap suara yang lembut, dan rumah teh tempat pengunjung bernapas dengan irama yang sama.' },
